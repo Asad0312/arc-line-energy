@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Arc Line Energy</title>
+    <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="./css/admin.css">
+</head>
+<body class="admin-body">
+
+    <!-- Admin login -->
+    <section class="admin-login" id="admin-login">
+        <form class="admin-login-card" id="admin-login-form">
+            <div class="admin-login-icon">⚡</div>
+            <h1>ARC<span>LINE</span> Admin</h1>
+            <p>Products, cart notifications aur settings manage karein.</p>
+            <div class="field">
+                <label>Admin Password</label>
+                <input type="password" name="password" aria-label="Admin Password" placeholder="Default: admin123" required>
+            </div>
+            <p class="form-error" id="admin-login-error"></p>
+            <button type="submit" class="arc-btn arc-btn-primary" style="width:100%">Login to Admin Panel</button>
+            <a href="./index.html" class="admin-back-link">← Back to website</a>
+        </form>
+    </section>
+
+    <!-- Admin app -->
+    <div class="admin-app" id="admin-app" hidden>
+        <aside class="admin-sidebar">
+            <a href="./index.html" class="logo admin-logo">
+                <div class="logo-icon">⚡</div>
+                <div class="logo-text">ARC<span>LINE</span></div>
+            </a>
+            <p class="admin-side-label">ADMIN MENU</p>
+            <nav class="admin-nav">
+                <button type="button" class="admin-tab active" data-tab="dashboard">📊 <span>Dashboard</span></button>
+                <button type="button" class="admin-tab" data-tab="products">📦 <span>Products</span></button>
+                <button type="button" class="admin-tab" data-tab="product-form">➕ <span>Add Product</span></button>
+                <button type="button" class="admin-tab" data-tab="orders">🔔 <span>Notifications <b id="side-unread">0</b></span></button>
+                <button type="button" class="admin-tab" data-tab="settings">⚙️ <span>Settings</span></button>
+            </nav>
+            <div class="admin-side-foot">
+                <a href="./index.html" target="_blank">↗ View website</a>
+                <button type="button" id="admin-logout">Logout</button>
+            </div>
+        </aside>
+
+        <main class="admin-main">
+            <header class="admin-topbar">
+                <div><h2 id="page-title">Dashboard</h2><p id="page-subtitle">Arc Line Energy store overview</p></div>
+                <div class="admin-top-actions">
+                    <span class="admin-live"><i></i> Live</span>
+                    <button type="button" class="arc-btn arc-btn-sm arc-btn-ghost" id="top-refresh">Refresh</button>
+                </div>
+            </header>
+
+            <!-- Dashboard -->
+            <section class="admin-panel" data-panel="dashboard">
+                <div class="admin-stats" id="admin-stats"></div>
+                <div class="admin-columns">
+                    <div class="admin-card">
+                        <div class="admin-card-head"><h3>Latest notifications</h3>
+                            <button type="button" class="admin-link" data-go="orders">View all →</button></div>
+                        <div id="dashboard-orders"></div>
+                    </div>
+                    <div class="admin-card">
+                        <div class="admin-card-head"><h3>Quick actions</h3></div>
+                        <div class="quick-actions">
+                            <button type="button" class="arc-btn arc-btn-primary" data-go="product-form">+ Add new product</button>
+                            <button type="button" class="arc-btn arc-btn-ghost" data-go="products">Manage products</button>
+                            <a class="arc-btn arc-btn-ghost" href="./index.html#products" target="_blank">View live store</a>
+                        </div>
+                        <p class="admin-hint">Tip: jab bhi koi user cart me product add karega, notification yahan aur WhatsApp par bhi jayegi.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Products -->
+            <section class="admin-panel" data-panel="products" hidden>
+                <div class="admin-card">
+                    <div class="admin-card-head">
+                        <h3>All Products</h3>
+                        <button type="button" class="arc-btn arc-btn-sm arc-btn-primary" data-go="product-form">+ Add Product</button>
+                    </div>
+                    <div class="admin-table-wrap">
+                        <table class="admin-table">
+                            <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
+                            <tbody id="product-rows"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Add / edit product -->
+            <section class="admin-panel" data-panel="product-form" hidden>
+                <div class="admin-card admin-form-card">
+                    <div class="admin-card-head"><h3 id="product-form-title">Add New Product</h3>
+                        <button type="button" class="admin-link" id="cancel-edit" hidden>Cancel edit</button></div>
+                    <form id="product-form" class="admin-product-form">
+                        <input type="hidden" name="id" id="product-id">
+                        <div class="form-grid">
+                            <div class="field span-2"><label>Product Name *</label>
+                                <input type="text" name="name" aria-label="Product Name" placeholder="e.g. 550W Mono Solar Panel" required></div>
+                            <div class="field"><label>Category</label>
+                                <select name="category" id="product-category" aria-label="Category">
+                                    <option>Panels</option><option>Inverters</option><option>Batteries</option>
+                                    <option>Accessories</option><option>Services</option><option>Other</option>
+                                </select></div>
+                            <div class="field"><label>Price (Rs) *</label>
+                                <input type="number" name="price" aria-label="Price" min="0" placeholder="28500" required></div>
+                            <div class="field"><label>Stock</label>
+                                <input type="number" name="stock" aria-label="Stock" min="0" value="10"></div>
+                            <div class="field"><label>Badge (optional)</label>
+                                <input type="text" name="badge" aria-label="Badge" placeholder="New / Best Seller"></div>
+                            <div class="field span-2"><label>Description</label>
+                                <textarea name="description" aria-label="Description" placeholder="Short product details..."></textarea></div>
+                            <div class="field span-2"><label>Product Image (upload)</label>
+                                <input type="file" name="imageFile" aria-label="Product Image" accept="image/*" id="product-image-file">
+                                <small class="admin-hint">Image automatically resize ho kar browser me save hoti hai (max ~1200px).</small></div>
+                            <div class="field span-2"><label>...or Image URL</label>
+                                <input type="url" name="imageUrl" aria-label="Image URL" placeholder="https://example.com/image.jpg"></div>
+                        </div>
+                        <div class="image-preview-wrap">
+                            <img id="image-preview" src="" alt="Preview" hidden>
+                            <span id="image-preview-empty">No image selected</span>
+                        </div>
+                        <p class="form-error" id="product-form-error"></p>
+                        <div class="modal-actions">
+                            <button type="submit" class="arc-btn arc-btn-primary" id="save-product-btn">Save Product</button>
+                            <button type="button" class="arc-btn arc-btn-ghost" id="reset-product-form">Clear Form</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Notifications -->
+            <section class="admin-panel" data-panel="orders" hidden>
+                <div class="admin-card">
+                    <div class="admin-card-head"><h3>Cart Notifications <b id="orders-unread" class="unread-pill">0</b></h3>
+                        <div style="display:flex;gap:8px">
+                            <button type="button" class="arc-btn arc-btn-sm arc-btn-ghost" id="mark-all-read">Mark all read</button>
+                            <button type="button" class="arc-btn arc-btn-sm arc-btn-ghost" id="clear-orders">Clear</button>
+                        </div></div>
+                    <div id="orders-list" class="orders-list"></div>
+                </div>
+            </section>
+
+            <!-- Settings -->
+            <section class="admin-panel" data-panel="settings" hidden>
+                <div class="admin-card admin-form-card">
+                    <div class="admin-card-head"><h3>Settings</h3></div>
+                    <form id="settings-form" class="admin-product-form">
+                        <div class="form-grid">
+                            <div class="field"><label>New Admin Password</label>
+                                <input type="text" name="adminPassword" id="settings-password" aria-label="New Admin Password"></div>
+                            <div class="field"><label>Admin WhatsApp Number</label>
+                                <input type="text" name="whatsappNumber" id="settings-wa" aria-label="WhatsApp Number" placeholder="923001234567"></div>
+                            <div class="field span-2"><label>WhatsApp Webhook URL (optional)</label>
+                                <input type="url" name="whatsappWebhook" id="settings-webhook" aria-label="WhatsApp Webhook URL" placeholder="https://your-server.com/whatsapp">
+                                <small class="admin-hint">Agar webhook set hai to har cart alert automatically POST JSON bheja jayega. Nahi to wa.me link use hoga.</small></div>
+                        </div>
+                        <div class="modal-actions">
+                            <button type="submit" class="arc-btn arc-btn-primary">Save Settings</button>
+                            <button type="button" class="arc-btn arc-btn-ghost" id="test-whatsapp">Test WhatsApp</button>
+                            <button type="button" class="arc-btn arc-btn-ghost" id="test-webhook" style="display:none">Test Webhook</button>
+                        </div>
+                    </form>
+                    <div class="danger-zone">
+                        <div><strong>Demo data reset</strong><p>Sab products, users, cart aur notifications delete kar ke demo products wapas laayein.</p></div>
+                        <button type="button" class="arc-btn arc-btn-sm arc-btn-ghost" id="reset-data">Reset All Data</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div class="arc-toasts" id="admin-toasts"></div>
+    <script src="./js/store.js"></script>
+    <script src="./js/admin.js"></script>
+</body>
+</html>

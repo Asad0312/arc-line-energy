@@ -5,8 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Arc Line Energy - Powering Your Future</title>
     <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="./css/shop.css">
 </head>
-<body style="overflow: hidden;">
+<body>
     <!-- Custom Cursor -->
     <div class="cursor-dot"></div>
     <div class="cursor-outline"></div>
@@ -34,6 +35,9 @@
                 <a href="./portfolio.html">Portfolio</a>
                 <a href="./booking.html">Book Now</a>
                 <a href="./contact.html">Contact</a>
+                <a href="./index.html#products">Shop</a>
+                <a href="./admin.html">Admin</a>
+                <button type="button" class="cart-toggle" id="cart-toggle">🛒 <span class="cart-count">0</span></button>
                 <a href="./booking.html" class="nav-cta">Get Quote</a>
             </div>
             <div class="hamburger">
@@ -149,6 +153,22 @@
                     <a href="./services.html" class="service-link">Learn More</a>
                 </div>
             </div>
+        </div>
+    </section>
+
+    <!-- Products Section (managed from Admin Panel) -->
+    <section class="section shop-section" id="products">
+        <div class="container">
+            <div class="section-header reveal">
+                <span class="section-tag">Our Store</span>
+                <h2>Solar <span>Products</span></h2>
+                <p>Products admin panel se add kiye jate hain — yahan turant dikh jate hain</p>
+            </div>
+            <div class="shop-toolbar">
+                <div class="shop-filters" id="product-filters"></div>
+                <input type="search" class="shop-search" id="product-search" placeholder="🔍 Search products...">
+            </div>
+            <div class="product-grid" id="product-grid"></div>
         </div>
     </section>
 
@@ -359,6 +379,8 @@
     </footer>
 
     <button class="back-to-top">↑</button>
+    <script src="./js/store.js"></script>
+    <script src="./js/shop.js"></script>
     <script src="./js/main.js"></script>
 </body>
 </html>

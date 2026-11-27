@@ -1,0 +1,369 @@
+/* ============================================================
+   Arc Line Energy — admin panel logic
+   ============================================================ */
+(function () {
+    'use strict';
+
+    var Store = window.ArcStore;
+    if (!Store) return;
+
+    var titles = {
+        dashboard: ['Dashboard', 'Arc Line Energy store overview'],
+        products: ['Products', 'Add, edit ya delete products'],
+        'product-form': ['Product Editor', 'Naya product ya existing product edit karein'],
+        orders: ['Notifications', 'Cart alerts from your customers'],
+        settings: ['Settings', 'Admin password aur WhatsApp configuration']
+    };
+    var currentTab = 'dashboard';
+    var editingId = null;
+
+    function esc(value) {
+        return String(value == null ? '' : value).replace(/[&<>"']/g, function (m) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+        });
+    }
+    function toast(message, warn) {
+        var wrap = document.getElementById('admin-toasts');
+        if (!wrap) return;
+        var el = document.createElement('div');
+        el.className = 'arc-toast' + (warn ? ' warn' : '');
+        el.textContent = message;
+        wrap.appendChild(el);
+        setTimeout(function () { el.remove(); }, 4000);
+    }
+
+    function placeholder(category) {
+        var emoji = { Panels: '☀️', Inverters: '🔌', Batteries: '🔋', Accessories: '🧰', Services: '🛠️' }[category] || '📦';
+        var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="420"><rect width="600" height="420" fill="#101e39"/>' +
+            '<text x="300" y="240" font-size="110" text-anchor="middle">' + emoji + '</text></svg>';
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function showApp() {
+        document.getElementById('admin-login').hidden = true;
+        document.getElementById('admin-app').hidden = false;
+        renderAll();
+    }
+
+    function switchTab(tab) {
+        currentTab = tab;
+        document.querySelectorAll('.admin-tab').forEach(function (btn) {
+            btn.classList.toggle('active', btn.getAttribute('data-tab') === tab);
+        });
+        document.querySelectorAll('.admin-panel').forEach(function (panel) {
+            panel.hidden = panel.getAttribute('data-panel') !== tab;
+        });
+        var meta = titles[tab] || titles.dashboard;
+        document.getElementById('page-title').textContent = meta[0];
+        document.getElementById('page-subtitle').textContent = meta[1];
+        if (tab === 'settings') fillSettings();
+        renderAll();
+    }
+
+    function renderStats() {
+        var box = document.getElementById('admin-stats');
+        if (!box) return;
+        var products = Store.getProducts();
+        var orders = Store.getOrders();
+        var unread = orders.filter(function (o) { return !o.read; }).length;
+        var total = orders.reduce(function (sum, o) { return sum + (Number(o.total) || 0); }, 0);
+        box.innerHTML = [
+            stat('Total Products', products.length),
+            stat('Cart Notifications', orders.length),
+            stat('Unread', unread, 'alert'),
+            stat('Cart Value (Rs)', Store.money(total))
+        ].join('');
+        var sideUnread = document.getElementById('side-unread');
+        var ordersUnread = document.getElementById('orders-unread');
+        if (sideUnread) sideUnread.textContent = unread;
+        if (ordersUnread) ordersUnread.textContent = unread;
+    }
+    function stat(label, value, cls) {
+        return '<div class="stat-box' + (cls ? ' ' + cls : '') + '"><span>' + label + '</span><strong>' + esc(value) + '</strong></div>';
+    }
+
+    function renderProducts() {
+        var tbody = document.getElementById('product-rows');
+        if (!tbody) return;
+        var products = Store.getProducts();
+        if (!products.length) {
+            tbody.innerHTML = '<tr><td colspan="5" class="table-empty">Koi product nahi hai. Add Product se naya product banayein.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = products.map(function (p) {
+            var out = Number(p.stock) <= 0;
+            return '<tr><td><div class="admin-product-cell"><img src="' + esc(p.image || '') + '" alt="">' +
+                '<div><strong>' + esc(p.name) + '</strong><small>#' + esc(String(p.id).slice(-5)) + '</small></div></div></td>' +
+                '<td>' + esc(p.category || '-') + '</td><td>Rs ' + Store.money(p.price) + '</td>' +
+                '<td class="stock-pill' + (out ? ' out' : '') + '">' + esc(p.stock) + '</td>' +
+                '<td><div class="table-actions">' +
+                '<button type="button" class="arc-btn arc-btn-sm arc-btn-ghost" data-edit-product="' + esc(p.id) + '">Edit</button>' +
+                '<button type="button" class="arc-btn arc-btn-sm arc-btn-ghost" data-delete-product="' + esc(p.id) + '">Delete</button>' +
+                '</div></td></tr>';
+        }).join('');
+    }
+
+    function orderCard(o) {
+        var url = Store.whatsappURL(Store.orderMessage(o));
+        var items = o.items.map(function (item) {
+            return '<span>• ' + esc(item.qty) + 'x ' + esc(item.name) + ' — Rs ' + Store.money(item.price * item.qty) + '</span>';
+        }).join('');
+        return '<article class="order-card' + (o.read ? '' : ' unread') + '">' +
+            '<div class="order-head"><strong>#' + esc(String(o.id).slice(-6).toUpperCase()) + '</strong>' +
+            '<small>' + esc(new Date(o.createdAt).toLocaleString('en-PK')) + '</small></div>' +
+            '<p class="order-customer">👤 ' + esc(o.customer.name) + ' — ' + esc(o.customer.email) + '</p>' +
+            '<div class="order-items">' + items + '</div>' +
+            '<div class="order-total">Total: Rs ' + Store.money(o.total) + '</div>' +
+            '<div class="order-actions">' +
+            (url ? '<a class="arc-btn arc-btn-sm arc-btn-primary" href="' + esc(url) + '" target="_blank" rel="noopener">WhatsApp par bhejein</a>' : '') +
+            '<button type="button" class="arc-btn arc-btn-sm arc-btn-ghost" data-retry-webhook="' + esc(o.id) + '">Retry webhook</button>' +
+            (o.read ? '' : '<button type="button" class="arc-btn arc-btn-sm arc-btn-ghost" data-read-order="' + esc(o.id) + '">Mark as read</button>') +
+            '<span class="order-status' + (o.whatsappSent ? '' : ' pending') + '">' +
+            (o.whatsappSent ? '✓ WhatsApp sent' : 'Webhook pending / not set') + '</span>' +
+            '</div></article>';
+    }
+
+    function renderOrders() {
+        var list = document.getElementById('orders-list');
+        var dash = document.getElementById('dashboard-orders');
+        var orders = Store.getOrders();
+        if (list) {
+            list.innerHTML = orders.length ? orders.map(orderCard).join('') :
+                '<p class="orders-empty">Abhi koi cart notification nahi hai. Jab koi user product add karega, yahan dikh jayega.</p>';
+        }
+        if (dash) {
+            dash.innerHTML = orders.length ? orders.slice(0, 3).map(orderCard).join('') :
+                '<p class="orders-empty" style="padding:20px">Koi notification nahi mila abhi tak.</p>';
+        }
+    }
+
+    function renderAll() {
+        renderStats();
+        renderProducts();
+        renderOrders();
+    }
+
+    function fillSettings() {
+        var s = Store.getSettings();
+        var pass = document.getElementById('settings-password');
+        var wa = document.getElementById('settings-wa');
+        var webhook = document.getElementById('settings-webhook');
+        if (pass) pass.value = s.adminPassword;
+        if (wa) wa.value = s.whatsappNumber;
+        if (webhook) webhook.value = s.whatsappWebhook;
+        var testWebhook = document.getElementById('test-webhook');
+        if (testWebhook) testWebhook.style.display = s.whatsappWebhook ? 'inline-flex' : 'none';
+    }
+
+    function resetProductForm() {
+        var form = document.getElementById('product-form');
+        form.reset();
+        editingId = null;
+        document.getElementById('product-id').value = '';
+        document.getElementById('product-form-title').textContent = 'Add New Product';
+        document.getElementById('save-product-btn').textContent = 'Save Product';
+        document.getElementById('cancel-edit').hidden = true;
+        document.getElementById('product-form-error').textContent = '';
+        var preview = document.getElementById('image-preview');
+        preview.hidden = true;
+        preview.src = '';
+        document.getElementById('image-preview-empty').hidden = false;
+    }
+
+    function editProduct(id) {
+        var p = Store.getProduct(id);
+        if (!p) return;
+        editingId = id;
+        var form = document.getElementById('product-form');
+        form.id.value = p.id;
+        form.name.value = p.name || '';
+        form.category.value = p.category || 'Other';
+        form.price.value = p.price || 0;
+        form.stock.value = p.stock || 0;
+        form.badge.value = p.badge || '';
+        form.description.value = p.description || '';
+        form.imageUrl.value = (p.image || '').indexOf('data:') === 0 ? '' : (p.image || '');
+        document.getElementById('product-form-title').textContent = 'Edit Product';
+        document.getElementById('save-product-btn').textContent = 'Update Product';
+        document.getElementById('cancel-edit').hidden = false;
+        var preview = document.getElementById('image-preview');
+        preview.src = p.image || '';
+        preview.hidden = !p.image;
+        document.getElementById('image-preview-empty').hidden = !!p.image;
+        switchTab('product-form');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function compressImage(file) {
+        return new Promise(function (resolve, reject) {
+            var reader = new FileReader();
+            reader.onload = function () {
+                var img = new Image();
+                img.onload = function () {
+                    var max = 1200;
+                    var scale = Math.min(1, max / Math.max(img.width, img.height));
+                    var canvas = document.createElement('canvas');
+                    canvas.width = Math.max(1, Math.round(img.width * scale));
+                    canvas.height = Math.max(1, Math.round(img.height * scale));
+                    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                    resolve(canvas.toDataURL('image/jpeg', 0.8));
+                };
+                img.onerror = reject;
+                img.src = reader.result;
+            };
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function handleProductSubmit(e) {
+        e.preventDefault();
+        var form = e.target;
+        var data = new FormData(form);
+        var file = form.imageFile.files && form.imageFile.files[0];
+        var error = document.getElementById('product-form-error');
+        error.textContent = '';
+
+        function save(image) {
+            var payload = {
+                name: String(data.get('name') || '').trim(),
+                category: data.get('category') || 'Other',
+                price: Number(data.get('price')) || 0,
+                stock: Number(data.get('stock')) || 0,
+                badge: String(data.get('badge') || '').trim(),
+                description: String(data.get('description') || '').trim(),
+                image: image || placeholder(data.get('category'))
+            };
+            if (!payload.name) { error.textContent = 'Product name required hai.'; return; }
+            try {
+                if (editingId) Store.updateProduct(editingId, payload);
+                else Store.addProduct(payload);
+                toast(editingId ? 'Product updated! Landing page par bhi change ho gaya.' : 'Product added! Landing page par dikh jayega.');
+                resetProductForm();
+                switchTab('products');
+            } catch (err) {
+                error.textContent = 'Save nahi ho paya. Image bahut badi ho sakti hai (browser storage limit).';
+            }
+        }
+
+        if (file) {
+            compressImage(file).then(save).catch(function () { error.textContent = 'Image read nahi ho payi.'; });
+        } else {
+            var url = String(data.get('imageUrl') || '').trim();
+            var existing = editingId ? (Store.getProduct(editingId) || {}).image : null;
+            save(url || existing || placeholder(data.get('category')));
+        }
+    }
+
+    function handleClick(e) {
+        var target = e.target;
+
+        var tab = target.closest('.admin-tab');
+        if (tab) { switchTab(tab.getAttribute('data-tab')); return; }
+        var go = target.closest('[data-go]');
+        if (go) { switchTab(go.getAttribute('data-go')); return; }
+
+        if (target.closest('#admin-logout')) { Store.adminLogout(); location.reload(); return; }
+        if (target.closest('#top-refresh')) { renderAll(); toast('Refreshed.'); return; }
+
+        var edit = target.closest('[data-edit-product]');
+        if (edit) { editProduct(edit.getAttribute('data-edit-product')); return; }
+        var del = target.closest('[data-delete-product]');
+        if (del) {
+            var id = del.getAttribute('data-delete-product');
+            var p = Store.getProduct(id);
+            if (p && confirm('"' + p.name + '" delete karein?')) {
+                Store.deleteProduct(id);
+                toast('Product deleted.');
+                renderAll();
+            }
+            return;
+        }
+        if (target.closest('#cancel-edit') || target.closest('#reset-product-form')) { resetProductForm(); return; }
+
+        var read = target.closest('[data-read-order]');
+        if (read) { Store.markOrderRead(read.getAttribute('data-read-order')); renderAll(); return; }
+        if (target.closest('#mark-all-read')) { Store.markAllRead(); renderAll(); toast('Sab notifications read ho gayin.'); return; }
+        if (target.closest('#clear-orders')) {
+            if (confirm('Sab notifications delete karein?')) { Store.clearOrders(); renderAll(); toast('Notifications clear ho gayin.'); }
+            return;
+        }
+        var retry = target.closest('[data-retry-webhook]');
+        if (retry) {
+            var order = Store.getOrders().find(function (o) { return o.id === retry.getAttribute('data-retry-webhook'); });
+            if (!order) return;
+            if (!Store.getSettings().whatsappWebhook) { toast('Pehle Settings me webhook URL daalein.', true); return; }
+            toast('Webhook retry bheja ja raha hai...');
+            Store.sendWebhook(order).then(function (ok) { toast(ok ? 'Webhook bhej diya gaya.' : 'Webhook fail hua. WhatsApp link use karein.', !ok); });
+            return;
+        }
+
+        if (target.closest('#test-whatsapp')) {
+            var url = Store.whatsappURL('✅ Test message from Arc Line Energy admin panel.');
+            if (url) window.open(url, '_blank', 'noopener');
+            else toast('Pehle WhatsApp number set karein.', true);
+            return;
+        }
+        if (target.closest('#test-webhook')) {
+            Store.sendWebhook({
+                id: 'TEST-' + Date.now(), customer: { name: 'Test', email: 'test@example.com' },
+                items: [{ name: 'Test Product', qty: 1, price: 100 }], total: 100, createdAt: Date.now()
+            }).then(function (ok) { toast(ok ? 'Test webhook successful!' : 'Webhook fail hua. URL/API check karein.', !ok); });
+            return;
+        }
+        if (target.closest('#reset-data')) {
+            if (!confirm('Sab data delete kar ke reset karein?')) return;
+            Object.keys(Store.keys).forEach(function (key) { localStorage.removeItem(Store.keys[key]); });
+            sessionStorage.removeItem(Store.keys.admin);
+            location.reload();
+        }
+    }
+
+    function init() {
+        if (!Store.isAdmin()) {
+            document.getElementById('admin-login').hidden = false;
+        } else {
+            showApp();
+        }
+
+        document.getElementById('admin-login-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            var password = new FormData(e.target).get('password');
+            if (Store.adminLogin(password)) {
+                showApp();
+                toast('Admin panel me welcome!');
+            } else {
+                document.getElementById('admin-login-error').textContent = 'Galat password. Try again.';
+            }
+        });
+        document.getElementById('product-form').addEventListener('submit', handleProductSubmit);
+        document.getElementById('settings-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            var data = new FormData(e.target);
+            Store.saveSettings({
+                adminPassword: String(data.get('adminPassword') || 'admin123'),
+                whatsappNumber: String(data.get('whatsappNumber') || '').replace(/[^0-9]/g, ''),
+                whatsappWebhook: String(data.get('whatsappWebhook') || '').trim()
+            });
+            fillSettings();
+            toast('Settings save ho gayin.');
+        });
+        var fileInput = document.getElementById('product-image-file');
+        fileInput.addEventListener('change', function () {
+            var file = fileInput.files && fileInput.files[0];
+            var preview = document.getElementById('image-preview');
+            var empty = document.getElementById('image-preview-empty');
+            if (!file) { preview.hidden = true; empty.hidden = false; return; }
+            compressImage(file).then(function (dataUrl) {
+                preview.src = dataUrl;
+                preview.hidden = false;
+                empty.hidden = true;
+            });
+        });
+        document.addEventListener('click', handleClick);
+        Store.onChange(function () { if (Store.isAdmin()) renderAll(); });
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+})();
