@@ -18,6 +18,13 @@ python -m http.server 3000
 - Yahan se product **add / edit / delete** kar sakte hain. Image upload ya image URL dono support hain (upload ki image automatically resize ho kar save hoti hai).
 - Har product turant `index.html` ke **Shop** section me dikh jata hai (do tabs khule hon to bhi live sync hota hai).
 
+## Brands / Partner logos
+
+- Admin panel → **Brands** tab me ja kar brand ka naam, logo (upload ya URL) aur optional website add karein.
+- Logo upload PNG/JPG/SVG chalega; transparent PNG support hai aur logo automatically resize ho kar browser me save hota hai.
+- Brand add karne par `index.html` par **Brands We Work With** section automatically show ho jata hai. Agar website address diya ho to logo par click karne se wo site khulti hai.
+- Jitne brands add honge, wo grid me show honge; koi brand na ho to section chhup jata hai.
+
 ## User flow
 
 1. Koi product par click karein → product detail ke saath **Login / Sign Up** box aayega.

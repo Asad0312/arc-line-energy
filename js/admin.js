@@ -11,11 +11,13 @@
         dashboard: ['Dashboard', 'Arc Line Energy store overview'],
         products: ['Products', 'Add, edit ya delete products'],
         'product-form': ['Product Editor', 'Naya product ya existing product edit karein'],
+        brands: ['Brands', 'Partner brand logos jo website par show honge'],
         orders: ['Notifications', 'Cart alerts from your customers'],
         settings: ['Settings', 'Admin password aur WhatsApp configuration']
     };
     var currentTab = 'dashboard';
     var editingId = null;
+    var editingBrandId = null;
 
     function esc(value) {
         return String(value == null ? '' : value).replace(/[&<>"']/g, function (m) {
@@ -57,6 +59,7 @@
         document.getElementById('page-title').textContent = meta[0];
         document.getElementById('page-subtitle').textContent = meta[1];
         if (tab === 'settings') fillSettings();
+        if (tab === 'brands') renderBrands();
         renderAll();
     }
 
@@ -103,6 +106,65 @@
         }).join('');
     }
 
+    function renderBrands() {
+        var list = document.getElementById('brand-list');
+        if (!list) return;
+        var brands = Store.getBrands();
+        var count = document.getElementById('brand-count');
+        if (count) count.textContent = brands.length;
+        if (!brands.length) {
+            list.innerHTML = '<p class="brand-empty">Abhi koi brand logo nahi hai. Left form se brand add karein.</p>';
+            return;
+        }
+        list.innerHTML = brands.map(function (b) {
+            var site = b.website ? b.website.replace(/^https?:\/\//i, '') : '';
+            return '<article class="admin-brand-item">' +
+                '<div class="admin-brand-logo">' +
+                (b.logo ? '<img src="' + esc(b.logo) + '" alt="' + esc(b.name) + '">' : '<span>No logo</span>') +
+                '</div>' +
+                '<div class="admin-brand-body"><strong>' + esc(b.name || 'Untitled') + '</strong>' +
+                (b.website ? '<a href="' + esc(b.website) + '" target="_blank" rel="noopener">' + esc(site) + '</a>' : '<span class="brand-no-site">No website</span>') +
+                '<div class="table-actions">' +
+                '<button type="button" class="arc-btn arc-btn-sm arc-btn-ghost" data-edit-brand="' + esc(b.id) + '">Edit</button>' +
+                '<button type="button" class="arc-btn arc-btn-sm arc-btn-ghost" data-delete-brand="' + esc(b.id) + '">Delete</button>' +
+                '</div></div></article>';
+        }).join('');
+    }
+
+    function resetBrandForm() {
+        var form = document.getElementById('brand-form');
+        if (!form) return;
+        form.reset();
+        editingBrandId = null;
+        document.getElementById('brand-id').value = '';
+        document.getElementById('brand-form-title').textContent = 'Add Brand';
+        document.getElementById('cancel-brand-edit').hidden = true;
+        document.getElementById('brand-form-error').textContent = '';
+        var preview = document.getElementById('brand-logo-preview');
+        preview.hidden = true;
+        preview.src = '';
+        document.getElementById('brand-logo-preview-empty').hidden = false;
+    }
+
+    function editBrand(id) {
+        var b = Store.getBrand(id);
+        if (!b) return;
+        editingBrandId = id;
+        var form = document.getElementById('brand-form');
+        form.id.value = b.id;
+        form.name.value = b.name || '';
+        form.website.value = b.website || '';
+        form.logoUrl.value = (b.logo || '').indexOf('data:') === 0 ? '' : (b.logo || '');
+        document.getElementById('brand-form-title').textContent = 'Edit Brand';
+        document.getElementById('cancel-brand-edit').hidden = false;
+        var preview = document.getElementById('brand-logo-preview');
+        preview.src = b.logo || '';
+        preview.hidden = !b.logo;
+        document.getElementById('brand-logo-preview-empty').hidden = !!b.logo;
+        switchTab('brands');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     function orderCard(o) {
         var url = Store.whatsappURL(Store.orderMessage(o));
         var items = o.items.map(function (item) {
@@ -140,6 +202,7 @@
     function renderAll() {
         renderStats();
         renderProducts();
+        renderBrands();
         renderOrders();
     }
 
@@ -194,19 +257,20 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function compressImage(file) {
+    function compressImage(file, maxSize, type) {
+        maxSize = maxSize || 1200;
         return new Promise(function (resolve, reject) {
             var reader = new FileReader();
             reader.onload = function () {
                 var img = new Image();
                 img.onload = function () {
-                    var max = 1200;
-                    var scale = Math.min(1, max / Math.max(img.width, img.height));
+                    var scale = Math.min(1, maxSize / Math.max(img.width, img.height));
                     var canvas = document.createElement('canvas');
                     canvas.width = Math.max(1, Math.round(img.width * scale));
                     canvas.height = Math.max(1, Math.round(img.height * scale));
                     canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-                    resolve(canvas.toDataURL('image/jpeg', 0.8));
+                    if (type === 'image/png') resolve(canvas.toDataURL('image/png'));
+                    else resolve(canvas.toDataURL('image/jpeg', 0.8));
                 };
                 img.onerror = reject;
                 img.src = reader.result;
@@ -255,6 +319,45 @@
         }
     }
 
+    function handleBrandSubmit(e) {
+        e.preventDefault();
+        var form = e.target;
+        var data = new FormData(form);
+        var file = form.logoFile.files && form.logoFile.files[0];
+        var error = document.getElementById('brand-form-error');
+        error.textContent = '';
+
+        var name = String(data.get('name') || '').trim();
+        if (!name) { error.textContent = 'Brand name required hai.'; return; }
+
+        var website = String(data.get('website') || '').trim();
+        if (website && !/^https?:\/\//i.test(website)) website = 'https://' + website;
+
+        function save(logo) {
+            try {
+                if (editingBrandId) {
+                    var existing = (Store.getBrand(editingBrandId) || {}).logo;
+                    Store.updateBrand(editingBrandId, { name: name, website: website, logo: logo || existing || '' });
+                    toast('Brand updated! Website par bhi update ho gaya.');
+                } else {
+                    if (!logo) { error.textContent = 'Logo upload karein ya logo URL daalein.'; return; }
+                    Store.addBrand({ name: name, website: website, logo: logo });
+                    toast('Brand added! Website par show ho raha hai.');
+                }
+                resetBrandForm();
+                renderBrands();
+            } catch (err) {
+                error.textContent = 'Save nahi ho paya. Logo file bahut badi ho sakti hai (browser storage limit).';
+            }
+        }
+
+        if (file) {
+            compressImage(file, 500, 'image/png').then(save).catch(function () { error.textContent = 'Logo read nahi ho paya.'; });
+        } else {
+            save(String(data.get('logoUrl') || '').trim());
+        }
+    }
+
     function handleClick(e) {
         var target = e.target;
 
@@ -280,6 +383,21 @@
             return;
         }
         if (target.closest('#cancel-edit') || target.closest('#reset-product-form')) { resetProductForm(); return; }
+
+        var editBrandBtn = target.closest('[data-edit-brand]');
+        if (editBrandBtn) { editBrand(editBrandBtn.getAttribute('data-edit-brand')); return; }
+        var delBrandBtn = target.closest('[data-delete-brand]');
+        if (delBrandBtn) {
+            var brandId = delBrandBtn.getAttribute('data-delete-brand');
+            var brand = Store.getBrand(brandId);
+            if (brand && confirm('"' + brand.name + '" brand delete karein?')) {
+                Store.deleteBrand(brandId);
+                toast('Brand deleted.');
+                renderBrands();
+            }
+            return;
+        }
+        if (target.closest('#cancel-brand-edit') || target.closest('#reset-brand-form')) { resetBrandForm(); return; }
 
         var read = target.closest('[data-read-order]');
         if (read) { Store.markOrderRead(read.getAttribute('data-read-order')); renderAll(); return; }
@@ -337,6 +455,7 @@
             }
         });
         document.getElementById('product-form').addEventListener('submit', handleProductSubmit);
+        document.getElementById('brand-form').addEventListener('submit', handleBrandSubmit);
         document.getElementById('settings-form').addEventListener('submit', function (e) {
             e.preventDefault();
             var data = new FormData(e.target);
@@ -355,6 +474,18 @@
             var empty = document.getElementById('image-preview-empty');
             if (!file) { preview.hidden = true; empty.hidden = false; return; }
             compressImage(file).then(function (dataUrl) {
+                preview.src = dataUrl;
+                preview.hidden = false;
+                empty.hidden = true;
+            });
+        });
+        var brandFileInput = document.getElementById('brand-logo-file');
+        brandFileInput.addEventListener('change', function () {
+            var file = brandFileInput.files && brandFileInput.files[0];
+            var preview = document.getElementById('brand-logo-preview');
+            var empty = document.getElementById('brand-logo-preview-empty');
+            if (!file) { preview.hidden = true; empty.hidden = false; return; }
+            compressImage(file, 500, 'image/png').then(function (dataUrl) {
                 preview.src = dataUrl;
                 preview.hidden = false;
                 empty.hidden = true;

@@ -62,16 +62,59 @@
         }
     }
 
+    // Simple line-art illustrations used as category images.
+    var CATEGORY_ART = {
+        all: '<rect x="86" y="52" width="26" height="26" rx="7"/><rect x="128" y="52" width="26" height="26" rx="7"/>' +
+            '<rect x="86" y="94" width="26" height="26" rx="7"/><rect x="128" y="94" width="26" height="26" rx="7"/>',
+        panels: '<circle cx="140" cy="58" r="11"/><path d="M140 40v-5M140 81v-5M159 58h5M116 58h5M153 45l4-4M123 75l4-4M153 71l4 4M123 41l4 4"/>' +
+            '<rect x="78" y="82" width="76" height="42" rx="5"/><path d="M103 82v42M129 82v42M78 103h76"/>',
+        inverters: '<rect x="84" y="48" width="72" height="68" rx="12"/><path d="M116 59l-13 24h12l-4 18 17-26h-12z"/>',
+        batteries: '<rect x="84" y="58" width="62" height="48" rx="9"/><path d="M146 72v20"/><path d="M98 72v20M112 72v20M126 72v20"/>',
+        accessories: '<path d="M104 50v16M136 50v16"/><path d="M94 66h52v12a26 26 0 0 1-52 0z"/><path d="M120 104v14"/>',
+        services: '<circle cx="120" cy="80" r="16"/><path d="M120 48v9M120 103v9M88 80h9M143 80h9M97 57l6 6M137 97l6 6M143 57l-6 6M103 97l-6 6"/>',
+        other: '<path d="M126 46l-26 42h20l-8 36 30-50h-20z"/>'
+    };
+
+    function categoryKey(name) {
+        var n = String(name || '').toLowerCase();
+        if (n === 'all') return 'all';
+        if (/panel|solar|plate/.test(n)) return 'panels';
+        if (/invert|hybrid|converter/.test(n)) return 'inverters';
+        if (/batter|cell|accumulator/.test(n)) return 'batteries';
+        if (/cable|wire|access|mount|tool/.test(n)) return 'accessories';
+        if (/service|install|repair/.test(n)) return 'services';
+        return 'other';
+    }
+
+    function categoryImage(name) {
+        var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="170" viewBox="0 0 240 170">' +
+            '<rect width="240" height="170" fill="#eef1f4"/>' +
+            '<circle cx="120" cy="82" r="56" fill="#ffffff"/>' +
+            '<g fill="none" stroke="#374151" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">' +
+            (CATEGORY_ART[categoryKey(name)] || CATEGORY_ART.other) + '</g>' +
+            '</svg>';
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
     function renderFilters() {
         var bar = document.getElementById('product-filters');
         if (!bar) return;
+        var products = Store.getProducts();
         var categories = ['All'];
-        Store.getProducts().forEach(function (p) {
+        products.forEach(function (p) {
             if (p.category && categories.indexOf(p.category) === -1) categories.push(p.category);
         });
         bar.innerHTML = categories.map(function (cat) {
-            return '<button type="button" class="shop-filter' + (state.filter === cat ? ' active' : '') +
-                '" data-filter="' + esc(cat) + '">' + esc(cat) + '</button>';
+            var count = cat === 'All' ? products.length : products.filter(function (p) {
+                return p.category === cat;
+            }).length;
+            var label = cat === 'All' ? 'All Products' : cat;
+            return '<button type="button" class="cat-card' + (state.filter === cat ? ' active' : '') +
+                '" data-filter="' + esc(cat) + '" aria-pressed="' + (state.filter === cat) + '">' +
+                '<span class="cat-card-media"><img src="' + categoryImage(cat) + '" alt="' + esc(label) + '"></span>' +
+                '<span class="cat-card-body"><span class="cat-card-name">' + esc(label) + '</span>' +
+                '<span class="cat-card-count">' + count + (count === 1 ? ' item' : ' items') + '</span></span>' +
+                '</button>';
         }).join('');
     }
 
@@ -301,7 +344,7 @@
             return;
         }
 
-        var filter = target.closest('.shop-filter');
+        var filter = target.closest('.cat-card');
         if (filter) {
             state.filter = filter.getAttribute('data-filter');
             renderProducts();

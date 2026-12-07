@@ -13,7 +13,8 @@
         admin: 'arc_admin_session',
         cart: 'arc_cart',
         orders: 'arc_orders',
-        settings: 'arc_settings'
+        settings: 'arc_settings',
+        brands: 'arc_brands'
     };
 
     var DEFAULTS = {
@@ -144,6 +145,35 @@
     }
     function getProduct(id) {
         return getProducts().find(function (p) { return p.id === id; }) || null;
+    }
+
+    // ---------- Brands (partner logos) ----------
+    function getBrands() {
+        return read(KEYS.brands, []);
+    }
+    function saveBrands(list) {
+        write(KEYS.brands, list);
+    }
+    function addBrand(brand) {
+        var list = getBrands();
+        var item = Object.assign({ id: uid(), createdAt: Date.now() }, brand);
+        list.push(item);
+        saveBrands(list);
+        return item;
+    }
+    function updateBrand(id, patch) {
+        var list = getBrands();
+        var index = list.findIndex(function (b) { return b.id === id; });
+        if (index === -1) return null;
+        list[index] = Object.assign({}, list[index], patch, { updatedAt: Date.now() });
+        saveBrands(list);
+        return list[index];
+    }
+    function deleteBrand(id) {
+        saveBrands(getBrands().filter(function (b) { return b.id !== id; }));
+    }
+    function getBrand(id) {
+        return getBrands().find(function (b) { return b.id === id; }) || null;
     }
 
     // ---------- Users / auth ----------
@@ -348,6 +378,11 @@
         addProduct: addProduct,
         updateProduct: updateProduct,
         deleteProduct: deleteProduct,
+        getBrands: getBrands,
+        getBrand: getBrand,
+        addBrand: addBrand,
+        updateBrand: updateBrand,
+        deleteBrand: deleteBrand,
         getUsers: getUsers,
         register: register,
         login: login,

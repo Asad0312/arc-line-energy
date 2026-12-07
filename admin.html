@@ -37,6 +37,7 @@
                 <button type="button" class="admin-tab active" data-tab="dashboard">📊 <span>Dashboard</span></button>
                 <button type="button" class="admin-tab" data-tab="products">📦 <span>Products</span></button>
                 <button type="button" class="admin-tab" data-tab="product-form">➕ <span>Add Product</span></button>
+                <button type="button" class="admin-tab" data-tab="brands">🏷️ <span>Brands</span></button>
                 <button type="button" class="admin-tab" data-tab="orders">🔔 <span>Notifications <b id="side-unread">0</b></span></button>
                 <button type="button" class="admin-tab" data-tab="settings">⚙️ <span>Settings</span></button>
             </nav>
@@ -131,6 +132,44 @@
                             <button type="button" class="arc-btn arc-btn-ghost" id="reset-product-form">Clear Form</button>
                         </div>
                     </form>
+                </div>
+            </section>
+
+            <!-- Brands -->
+            <section class="admin-panel" data-panel="brands" hidden>
+                <div class="admin-columns">
+                    <div class="admin-card admin-form-card admin-brand-form-card">
+                        <div class="admin-card-head"><h3 id="brand-form-title">Add Brand</h3>
+                            <button type="button" class="admin-link" id="cancel-brand-edit" hidden>Cancel edit</button></div>
+                        <form id="brand-form" class="admin-product-form">
+                            <input type="hidden" name="id" id="brand-id">
+                            <div class="form-grid">
+                                <div class="field span-2"><label>Brand Name *</label>
+                                    <input type="text" name="name" aria-label="Brand Name" placeholder="e.g. Jinko Solar" required></div>
+                                <div class="field span-2"><label>Website (optional)</label>
+                                    <input type="url" name="website" aria-label="Brand Website" placeholder="https://brand.com">
+                                    <small class="admin-hint">Website di jaye to logo par click karne se wo site khulegi.</small></div>
+                                <div class="field span-2"><label>Brand Logo (upload)</label>
+                                    <input type="file" name="logoFile" id="brand-logo-file" accept="image/*" aria-label="Brand Logo">
+                                    <small class="admin-hint">PNG/JPG/SVG. Logo automatically resize ho kar browser me save hota hai (transparent PNG supported).</small></div>
+                                <div class="field span-2"><label>...or Logo URL</label>
+                                    <input type="url" name="logoUrl" aria-label="Logo URL" placeholder="https://brand.com/logo.png"></div>
+                            </div>
+                            <div class="image-preview-wrap">
+                                <img id="brand-logo-preview" src="" alt="Logo preview" hidden>
+                                <span id="brand-logo-preview-empty">No logo selected</span>
+                            </div>
+                            <p class="form-error" id="brand-form-error"></p>
+                            <div class="modal-actions">
+                                <button type="submit" class="arc-btn arc-btn-primary">Save Brand</button>
+                                <button type="button" class="arc-btn arc-btn-ghost" id="reset-brand-form">Clear Form</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="admin-card">
+                        <div class="admin-card-head"><h3>Brand Logos <b id="brand-count" class="unread-pill">0</b></h3></div>
+                        <div id="brand-list" class="admin-brand-grid"></div>
+                    </div>
                 </div>
             </section>
 
