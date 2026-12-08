@@ -56,12 +56,12 @@
     function placeholder(emoji, label) {
         var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="420" viewBox="0 0 600 420">' +
             '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
-            '<stop offset="0" stop-color="#0c1a35"/><stop offset="1" stop-color="#1b3358"/>' +
+            '<stop offset="0" stop-color="#eef1f4"/><stop offset="1" stop-color="#dfe5ea"/>' +
             '</linearGradient></defs>' +
             '<rect width="600" height="420" fill="url(#g)"/>' +
-            '<circle cx="300" cy="170" r="88" fill="rgba(255,109,0,.12)"/>' +
+            '<circle cx="300" cy="170" r="88" fill="rgba(31,143,106,.10)"/>' +
             '<text x="300" y="215" font-size="110" text-anchor="middle">' + emoji + '</text>' +
-            '<text x="300" y="350" font-size="26" font-family="sans-serif" fill="#ccd6f6" text-anchor="middle">' + label + '</text>' +
+            '<text x="300" y="350" font-size="26" font-family="sans-serif" fill="#4b5563" text-anchor="middle">' + label + '</text>' +
             '</svg>';
         return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     }

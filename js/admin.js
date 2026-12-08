@@ -36,8 +36,8 @@
 
     function placeholder(category) {
         var emoji = { Panels: '☀️', Inverters: '🔌', Batteries: '🔋', Accessories: '🧰', Services: '🛠️' }[category] || '📦';
-        var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="420"><rect width="600" height="420" fill="#101e39"/>' +
-            '<text x="300" y="240" font-size="110" text-anchor="middle">' + emoji + '</text></svg>';
+        var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="420"><rect width="600" height="420" fill="#eef1f4"/>' +
+            '<circle cx="300" cy="210" r="90" fill="#ffffff"/><text x="300" y="240" font-size="100" text-anchor="middle">' + emoji + '</text></svg>';
         return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     }
 

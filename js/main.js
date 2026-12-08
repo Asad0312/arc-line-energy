@@ -92,7 +92,7 @@ if (particlesCanvas) {
         draw() {
             ctx.beginPath();
             ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(255, 109, 0, ${this.opacity})`;
+            ctx.fillStyle = `rgba(180, 190, 200, ${this.opacity * 0.6})`;
             ctx.fill();
         }
     }
@@ -116,7 +116,7 @@ if (particlesCanvas) {
                     ctx.beginPath();
                     ctx.moveTo(particles[a].x, particles[a].y);
                     ctx.lineTo(particles[b].x, particles[b].y);
-                    ctx.strokeStyle = `rgba(255, 109, 0, ${0.06 * (1 - dist / 120)})`;
+                    ctx.strokeStyle = `rgba(160, 175, 185, ${0.05 * (1 - dist / 120)})`;
                     ctx.lineWidth = 0.5;
                     ctx.stroke();
                 }
@@ -356,4 +356,4 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
     });
 });
 
-console.log('%c⚡ Arc Line Energy ', 'background: linear-gradient(135deg, #ff6d00, #ff9e40); color: white; font-size: 24px; padding: 12px 24px; border-radius: 8px; font-weight: bold; font-family: Orbitron, sans-serif;');
+console.log('%c⚡ Arc Line Energy ', 'background: #2a3038; color: #f3f4f6; font-size: 18px; padding: 10px 18px; border-radius: 6px; font-weight: 600; font-family: Poppins, sans-serif;');
