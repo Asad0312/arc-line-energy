@@ -45,15 +45,17 @@
     gap: 7px;
     padding: 9px 14px;
     border-radius: 10px;
-    border: 1px solid rgba(255, 255, 255, .14);
-    background: rgba(255, 255, 255, .05);
-    color: #fff;
+    border: 1px solid var(--border, #dfe5eb);
+    background: var(--surface, #ffffff);
+    color: var(--heading, #18212b);
     font-family: 'Poppins', sans-serif;
     font-size: 14px;
     cursor: pointer;
     transition: background .2s ease, border-color .2s ease;
 }
-.cart-toggle:hover { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .25); }
+.cart-toggle:hover { border-color: var(--accent, #1f8f6a); }
+html[data-theme="dark"] .cart-toggle { border-color: rgba(255,255,255,.14); background: rgba(255,255,255,.05); color: #f5f7fa; }
+html[data-theme="dark"] .cart-toggle:hover { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.25); }
 .cart-count {
     min-width: 20px;
     height: 20px;

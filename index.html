@@ -6,6 +6,15 @@
     <title>Arc Line Energy - Powering Your Future</title>
     <link rel="stylesheet" href="./css/style.css">
     <link rel="stylesheet" href="./css/shop.css">
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('arc-theme');
+                if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+                else document.documentElement.setAttribute('data-theme', 'light');
+            } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
+        })();
+    </script>
 </head>
 <body>
     <!-- Custom Cursor -->
@@ -37,6 +46,10 @@
                 <a href="./contact.html">Contact</a>
                 <a href="./index.html#products">Shop</a>
                 <a href="./admin.html">Admin</a>
+                <div class="theme-switch" aria-label="Theme mode">
+                    <label class="theme-option"><input type="radio" name="theme-mode" value="light"><span>Light</span></label>
+                    <label class="theme-option"><input type="radio" name="theme-mode" value="dark"><span>Dark</span></label>
+                </div>
                 <button type="button" class="cart-toggle" id="cart-toggle">🛒 <span class="cart-count">0</span></button>
                 <a href="./booking.html" class="nav-cta">Get Quote</a>
             </div>

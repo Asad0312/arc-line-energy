@@ -43,6 +43,24 @@
             max-width: 400px;
         }
     </style>
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('arc-theme');
+                if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+                else document.documentElement.setAttribute('data-theme', 'light');
+            } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
+        })();
+    </script>
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem("arc-theme");
+                if (t === "dark") document.documentElement.setAttribute("data-theme", "dark");
+                else document.documentElement.setAttribute("data-theme", "light");
+            } catch (e) { document.documentElement.setAttribute("data-theme", "light"); }
+        })();
+    </script>
 </head>
 <body>
     <div class="preloader" style="display: none;"></div>

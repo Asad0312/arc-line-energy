@@ -1,3 +1,28 @@
+// ==================== THEME (light default, user can switch to dark) ====================
+(function initTheme() {
+    const root = document.documentElement;
+    const radios = document.querySelectorAll('input[name="theme-mode"]');
+
+    function applyTheme(theme, persist) {
+        const dark = theme === 'dark';
+        root.setAttribute('data-theme', dark ? 'dark' : 'light');
+        radios.forEach(function (r) { r.checked = (r.value === (dark ? 'dark' : 'light')); });
+        if (persist) {
+            try { localStorage.setItem('arc-theme', dark ? 'dark' : 'light'); } catch (e) {}
+        }
+    }
+
+    let saved = 'light';
+    try { saved = localStorage.getItem('arc-theme') === 'dark' ? 'dark' : 'light'; } catch (e) {}
+    applyTheme(saved, false);
+
+    radios.forEach(function (r) {
+        r.addEventListener('change', function () {
+            if (r.checked) applyTheme(r.value, true);
+        });
+    });
+})();
+
 // ==================== PRELOADER ====================
 window.addEventListener('load', () => {
     const preloader = document.querySelector('.preloader');
