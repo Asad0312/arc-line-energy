@@ -19,13 +19,16 @@
         if (!grid || !section) return;
 
         var brands = Store.getBrands();
+        var navLink = document.getElementById('brands-link');
         if (!brands.length) {
             section.hidden = true;
+            if (navLink) navLink.hidden = true;
             grid.innerHTML = '';
             return;
         }
 
         section.hidden = false;
+        if (navLink) navLink.hidden = false;
         grid.innerHTML = brands.map(function (b) {
             var logo = '<span class="brand-logo-box"><img src="' + esc(b.logo || '') + '" alt="' + esc(b.name || 'Brand') + '" loading="lazy"></span>';
             var name = '<span class="brand-name">' + esc(b.name || '') + '</span>';

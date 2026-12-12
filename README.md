@@ -52,10 +52,14 @@ Cart drawer nav me 🛒 button se khulta hai. Wahan quantity badal/remove aur "P
   - Webhook fail ya unset hone par bhi admin panel me har notification ke paas **"WhatsApp par bhejein"** button hai — wo `wa.me` link kholta hai with pre-filled message.
   - Automatic WhatsApp message chahiye to Meta WhatsApp Cloud API ya kisi webhook service (jaise n8n/Make/CallMeBot) ka endpoint yahan daalein.
 
-## Scrolling fix
+## Pages
 
-- `index.html` ke `<body style="overflow: hidden;">` ko hata diya gaya (ye scroll rok deta tha).
-- Purana custom wheel-interceptor hata diya: ab native smooth scrolling (`scroll-behavior: smooth`) use hoti hai, wheel/touch smooth aur responsive hai. Fixed navbar ke liye `scroll-padding-top: 90px` hai.
+Site sirf do pages ki hai:
+
+- `index.html` — store (category images, products, brands, cart)
+- `admin.html` — admin panel (products, brands, notifications, settings)
+
+Koi preloader, custom cursor, particles, scroll animation ya dark/light theme toggle nahi hai.
 
 ## Important limitation
 
