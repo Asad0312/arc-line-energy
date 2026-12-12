@@ -13,7 +13,7 @@
         'product-form': ['Product Editor', 'Naya product ya existing product edit karein'],
         brands: ['Brands', 'Partner brand logos jo website par show honge'],
         projects: ['About', 'About section ke project PDFs manage karein'],
-        orders: ['Notifications', 'Cart alerts from your customers'],
+        orders: ['Notifications', 'Cart alerts aur service bookings from your customers'],
         settings: ['Settings', 'Admin password aur WhatsApp configuration']
     };
     var currentTab = 'dashboard';
@@ -79,7 +79,7 @@
         var total = orders.reduce(function (sum, o) { return sum + (Number(o.total) || 0); }, 0);
         box.innerHTML = [
             stat('Total Products', products.length),
-            stat('Cart Notifications', orders.length),
+            stat('Bookings & Alerts', orders.length),
             stat('Unread', unread, 'alert'),
             stat('Cart Value (Rs)', Store.money(total))
         ].join('');
@@ -231,15 +231,34 @@
 
     function orderCard(o) {
         var url = Store.whatsappURL(Store.orderMessage(o));
-        var items = o.items.map(function (item) {
-            return '<span>• ' + esc(item.qty) + 'x ' + esc(item.name) + ' — Rs ' + Store.money(item.price * item.qty) + '</span>';
-        }).join('');
+        var isService = o.type === 'service';
+        var body;
+
+        if (isService) {
+            var customer = o.customer || {};
+            var details = [];
+            if (customer.phone) details.push('📞 ' + esc(customer.phone));
+            if (customer.address) details.push('📍 ' + esc(customer.address));
+            if (customer.date) details.push('📅 ' + esc(customer.date) + (customer.time ? ' · ' + esc(customer.time) : ''));
+            if (customer.notes) details.push('📝 ' + esc(customer.notes));
+            body = '<div class="order-service">' +
+                '<strong>' + esc(o.service && o.service.title ? o.service.title : 'Service') + '</strong>' +
+                details.map(function (line) { return '<span>' + line + '</span>'; }).join('') +
+                '</div>';
+        } else {
+            var items = (o.items || []).map(function (item) {
+                return '<span>• ' + esc(item.qty) + 'x ' + esc(item.name) + ' — Rs ' + Store.money(item.price * item.qty) + '</span>';
+            }).join('');
+            body = '<div class="order-items">' + items + '</div>' +
+                '<div class="order-total">Total: Rs ' + Store.money(o.total) + '</div>';
+        }
+
         return '<article class="order-card' + (o.read ? '' : ' unread') + '">' +
-            '<div class="order-head"><strong>#' + esc(String(o.id).slice(-6).toUpperCase()) + '</strong>' +
+            '<div class="order-head"><strong><span class="order-tag' + (isService ? ' service' : '') + '">' +
+            (isService ? 'Service' : 'Cart') + '</span> #' + esc(String(o.id).slice(-6).toUpperCase()) + '</strong>' +
             '<small>' + esc(new Date(o.createdAt).toLocaleString('en-PK')) + '</small></div>' +
             '<p class="order-customer">👤 ' + esc(o.customer.name) + ' — ' + esc(o.customer.email) + '</p>' +
-            '<div class="order-items">' + items + '</div>' +
-            '<div class="order-total">Total: Rs ' + Store.money(o.total) + '</div>' +
+            body +
             '<div class="order-actions">' +
             (url ? '<a class="arc-btn arc-btn-sm arc-btn-primary" href="' + esc(url) + '" target="_blank" rel="noopener">WhatsApp par bhejein</a>' : '') +
             '<button type="button" class="arc-btn arc-btn-sm arc-btn-ghost" data-retry-webhook="' + esc(o.id) + '">Retry webhook</button>' +
@@ -255,7 +274,7 @@
         var orders = Store.getOrders();
         if (list) {
             list.innerHTML = orders.length ? orders.map(orderCard).join('') :
-                '<p class="orders-empty">Abhi koi cart notification nahi hai. Jab koi user product add karega, yahan dikh jayega.</p>';
+                '<p class="orders-empty">Abhi koi cart notification ya service booking nahi hai. Jab koi user product add karega ya service book karega, yahan dikh jayega.</p>';
         }
         if (dash) {
             dash.innerHTML = orders.length ? orders.slice(0, 3).map(orderCard).join('') :

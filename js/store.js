@@ -440,7 +440,19 @@
         write(KEYS.orders, []);
     }
     function orderMessage(order) {
-        var lines = ['🛒 *New Cart Notification — Arc Line Energy*', '', 'Order ID: #' + order.id.slice(-6).toUpperCase()];
+        var lines;
+        if (order.type === 'service') {
+            lines = ['🛠️ *New Service Booking — Arc Line Energy*', '', 'Booking ID: #' + order.id.slice(-6).toUpperCase()];
+            lines.push('Service: ' + (order.service && order.service.title ? order.service.title : 'Service'));
+            lines.push('Customer: ' + order.customer.name + ' (' + order.customer.email + ')');
+            if (order.customer.phone) lines.push('Phone: ' + order.customer.phone);
+            if (order.customer.address) lines.push('Address: ' + order.customer.address);
+            if (order.customer.date) lines.push('Preferred date: ' + order.customer.date + (order.customer.time ? ' (' + order.customer.time + ')' : ''));
+            if (order.customer.notes) lines.push('Notes: ' + order.customer.notes);
+            lines.push('Time: ' + new Date(order.createdAt).toLocaleString('en-PK'));
+            return lines.join('\n');
+        }
+        lines = ['🛒 *New Cart Notification — Arc Line Energy*', '', 'Order ID: #' + order.id.slice(-6).toUpperCase()];
         lines.push('Customer: ' + order.customer.name + ' (' + order.customer.email + ')');
         lines.push('');
         order.items.forEach(function (item) {
@@ -463,7 +475,7 @@
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                type: 'new_cart',
+                type: order.type === 'service' ? 'service_booking' : 'new_cart',
                 source: 'Arc Line Energy',
                 order: {
                     id: order.id,
@@ -506,6 +518,44 @@
         var notice = createNotification();
         if (notice) clearCart();
         return notice;
+    }
+
+    // ---------- Service bookings ----------
+    function createServiceBooking(payload) {
+        var data = payload || {};
+        var user = getSession();
+        var service = data.service || {};
+        var booking = {
+            id: uid(),
+            type: 'service',
+            service: {
+                id: service.id || '',
+                title: service.title || 'Service'
+            },
+            customer: {
+                name: String(data.name || (user ? user.name : 'Guest')).trim(),
+                email: String(data.email || (user ? user.email : '-')).trim(),
+                phone: String(data.phone || '').trim(),
+                address: String(data.address || '').trim(),
+                date: String(data.date || '').trim(),
+                time: String(data.time || '').trim(),
+                notes: String(data.notes || '').trim()
+            },
+            total: 0,
+            createdAt: Date.now(),
+            read: false,
+            whatsappSent: false
+        };
+        var orders = getOrders();
+        orders.unshift(booking);
+        write(KEYS.orders, orders.slice(0, 100));
+        sendWebhook(booking).then(function (sent) {
+            if (!sent) return;
+            var latest = getOrders();
+            var target = latest.find(function (o) { return o.id === booking.id; });
+            if (target) { target.whatsappSent = true; write(KEYS.orders, latest); }
+        });
+        return booking;
     }
 
     // ---------- Helpers ----------
@@ -560,6 +610,7 @@
         getOrders: getOrders,
         createNotification: createNotification,
         createOrder: createOrder,
+        createServiceBooking: createServiceBooking,
         markOrderRead: markOrderRead,
         markAllRead: markAllRead,
         clearOrders: clearOrders,

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Services — Arc Line Energy</title>
+    <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="./css/shop.css">
+    <link rel="stylesheet" href="./css/services.css">
+</head>
+<body>
+    <div class="announcement-bar">
+        <div class="container announcement-inner">
+            <p>Book a solar or electrical service online. Our team will contact you.</p>
+        </div>
+    </div>
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="./index.html" class="logo">
+                <span class="logo-mark"><img src="./assets/img/cat-panels.jpg" alt=""></span>
+                <span class="logo-text">ARC LINE <b>ENERGY</b></span>
+            </a>
+            <nav class="main-nav" id="main-nav">
+                <a href="./index.html#products">Shop</a>
+                <a href="./services.html" class="active">Services</a>
+                <a href="./index.html#about" id="about-link" hidden>About</a>
+                <a href="./index.html#brands" id="brands-link" hidden>Brands</a>
+                <a href="./admin.html">Admin</a>
+            </nav>
+            <div class="header-actions">
+                <a href="#service-list" class="cart-toggle">Book a Service</a>
+                <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Toggle menu" aria-expanded="false">Menu</button>
+            </div>
+        </div>
+    </header>
+
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <div class="container">
+            <a href="./index.html">Home</a>
+            <span>/</span>
+            <span>Services</span>
+        </div>
+    </nav>
+
+    <main>
+        <section class="store-banner service-banner">
+            <div class="container">
+                <p class="banner-tag">Arc Line Energy Services</p>
+                <h1>Solar &amp; Electrical Services</h1>
+                <p class="banner-text">Installation, maintenance, battery replacement aur wiring — service choose karein aur online booking request bhejein.</p>
+                <a href="#service-list" class="banner-btn">Choose a Service</a>
+            </div>
+        </section>
+
+        <section class="section services-section" id="service-list">
+            <div class="container">
+                <div class="section-head">
+                    <p class="eyebrow">What We Do</p>
+                    <h2>Our Services</h2>
+                    <p class="section-sub">Service select karein. Booking confirm karne ke liye login ya sign up karna hoga.</p>
+                </div>
+                <div class="services-grid" id="services-grid"></div>
+            </div>
+        </section>
+
+        <section class="section service-steps-section">
+            <div class="container">
+                <div class="service-steps">
+                    <div class="service-step">
+                        <span>01</span>
+                        <strong>Service choose karein</strong>
+                        <p>Apni zaroorat ke mutabiq service select karein.</p>
+                    </div>
+                    <div class="service-step">
+                        <span>02</span>
+                        <strong>Login ya Sign Up</strong>
+                        <p>Booking se pehle account mein login karein. Naya account bhi bana sakte hain.</p>
+                    </div>
+                    <div class="service-step">
+                        <span>03</span>
+                        <strong>Booking send karein</strong>
+                        <p>Apni details aur preferred date bhejein. Admin ko notification chali jayegi.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div class="footer-col footer-about">
+                <p class="footer-brand">ARC LINE ENERGY</p>
+                <p>Solar installation and electrical products. Quality equipment, honest prices and reliable service.</p>
+            </div>
+            <div class="footer-col">
+                <p class="footer-title">Quick Links</p>
+                <a href="./index.html#products">Shop</a>
+                <a href="./services.html">Services</a>
+                <a href="./index.html#about">About</a>
+                <a href="./index.html#brands">Brands</a>
+                <a href="./admin.html">Admin</a>
+            </div>
+            <div class="footer-col footer-contact">
+                <p class="footer-title">Contact</p>
+                <p>Lahore, Pakistan</p>
+                <p>info@arclineenergy.com</p>
+                <p>+92 300 1234567</p>
+            </div>
+        </div>
+        <div class="container footer-bottom">
+            <p>&copy; 2026 Arc Line Energy. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <div class="arc-modal" id="service-modal" aria-hidden="true">
+        <div class="arc-modal-backdrop" data-close-service-modal></div>
+        <div class="arc-modal-card">
+            <button type="button" class="arc-modal-close" data-close-service-modal aria-label="Close">×</button>
+            <div id="service-modal-body"></div>
+        </div>
+    </div>
+
+    <div class="arc-toasts" id="service-toasts"></div>
+
+    <script src="./js/store.js"></script>
+    <script src="./js/services.js"></script>
+    <script src="./js/main.js"></script>
+</body>
+</html>

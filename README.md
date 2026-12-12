@@ -33,11 +33,19 @@ python -m http.server 3000
 - `index.html` par **About** section ke andar project cards show hote hain. Har card ka **View PDF** button PDF ko naye tab me kholta hai.
 - Jitne projects add honge wo grid me show honge; koi project na ho to About section aur nav link chhup jate hain.
 
+## Services / Booking
+
+- `services.html` par installation, repair, battery, wiring aur maintenance ki services listed hain (har service ke saath photo).
+- **Book This Service** par booking form khulta hai. Booking se pehle **login zaroori** hai; account na ho to wahi se **Sign Up** kar sakte hain.
+- Form me name, phone, address, preferred date/time aur notes bharein. Booking admin panel ke *Notifications* tab me service booking ke tor par aa jati hai.
+- Booking confirm hone par WhatsApp link bhi milta hai (agar number set ho).
+
 ## User flow
 
 1. Koi product par click karein → product detail ke saath **Login / Sign Up** box aayega.
 2. Login/signup ke baad **Add to Cart** button active hoga.
-3. Add-to-cart ka turant notification:
+3. Service book karne ke liye bhi pehle login/signup karna hoga (services page ke booking form me).
+4. Add-to-cart ya service booking ka turant notification:
    - **Admin panel** ke *Notifications* tab me (unread badge ke saath), aur
    - **WhatsApp** par (niche diye gaye tareeqon se).
 
@@ -47,10 +55,10 @@ Cart drawer nav me 🛒 button se khulta hai. Wahan quantity badal/remove aur "P
 
 - **Admin WhatsApp Number**: country code ke saath, sirf digits, jaise `923001234567`.
 - **WhatsApp Webhook URL (optional)**:
-  - Agar URL diya gaya hai to har add-to-cart par `POST` JSON bheja jayega:
+  - Agar URL diya gaya hai to har add-to-cart / service booking par `POST` JSON bheja jayega:
     ```json
     {
-      "type": "new_cart",
+      "type": "new_cart | service_booking",
       "source": "Arc Line Energy",
       "order": { "id": "...", "customer": {...}, "items": [...], "total": 0, "createdAt": 0 },
       "message": "🛒 *New Cart Notification — Arc Line Energy* ..."
@@ -62,9 +70,10 @@ Cart drawer nav me 🛒 button se khulta hai. Wahan quantity badal/remove aur "P
 
 ## Pages
 
-Site sirf do pages ki hai:
+Site teen pages ki hai:
 
 - `index.html` — store (category photo tiles, products, About projects, brands, cart)
+- `services.html` — services list aur login-protected booking form
 - `admin.html` — admin panel (products, brands, About/PDFs, notifications, settings)
 
 Koi preloader, custom cursor, particles, scroll animation ya dark/light theme toggle nahi hai.
