@@ -123,6 +123,8 @@ img { max-width: 100%; display: block; }
     border-radius: 4px;
 }
 .main-nav > a:hover { color: var(--sale); }
+.main-nav > a[data-auth-link] { color: var(--blue); }
+.main-nav > a[data-auth-link]:hover { color: var(--navy); }
 
 .header-actions { display: flex; align-items: center; gap: 10px; }
 

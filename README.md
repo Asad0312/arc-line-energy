@@ -14,6 +14,7 @@ python -m http.server 3000
 ## Admin panel
 
 - URL: `admin.html`
+- Public pages (store/services) par **Admin link nahi hai** — admin panel kholne ke liye browser me seedha `admin.html` ka URL type karein.
 - Default password: `admin123` (Settings tab se change karein)
 - Yahan se product **add / edit / delete** kar sakte hain. Image upload ya image URL dono support hain (upload ki image automatically resize ho kar save hoti hai).
 - Har product turant `index.html` ke **Shop** section me dikh jata hai (do tabs khule hon to bhi live sync hota hai).
@@ -42,7 +43,7 @@ python -m http.server 3000
 
 ## User flow
 
-1. Koi product par click karein → product detail ke saath **Login / Sign Up** box aayega.
+1. Header ke **Login / Sign Up** link se account banayein ya login karein. Kisi product par click karne par bhi product detail ke saath **Login / Sign Up** box aata hai.
 2. Login/signup ke baad **Add to Cart** button active hoga.
 3. Service book karne ke liye bhi pehle login/signup karna hoga (services page ke booking form me).
 4. Add-to-cart ya service booking ka turant notification:
@@ -74,7 +75,7 @@ Site teen pages ki hai:
 
 - `index.html` — store (category photo tiles, products, About projects, brands, cart)
 - `services.html` — services list aur login-protected booking form
-- `admin.html` — admin panel (products, brands, About/PDFs, notifications, settings)
+- `admin.html` — admin panel (products, brands, About/PDFs, notifications, settings). Public pages par iska link nahi hai; direct URL se kholein.
 
 Koi preloader, custom cursor, particles, scroll animation ya dark/light theme toggle nahi hai.
 
