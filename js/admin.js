@@ -12,12 +12,14 @@
         products: ['Products', 'Add, edit ya delete products'],
         'product-form': ['Product Editor', 'Naya product ya existing product edit karein'],
         brands: ['Brands', 'Partner brand logos jo website par show honge'],
+        projects: ['Projects', 'About section ke project PDFs manage karein'],
         orders: ['Notifications', 'Cart alerts from your customers'],
         settings: ['Settings', 'Admin password aur WhatsApp configuration']
     };
     var currentTab = 'dashboard';
     var editingId = null;
     var editingBrandId = null;
+    var editingProjectId = null;
 
     function esc(value) {
         return String(value == null ? '' : value).replace(/[&<>"']/g, function (m) {
@@ -35,10 +37,14 @@
     }
 
     function placeholder(category) {
-        var emoji = { Panels: '☀️', Inverters: '🔌', Batteries: '🔋', Accessories: '🧰', Services: '🛠️' }[category] || '📦';
-        var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="420"><rect width="600" height="420" fill="#eef1f4"/>' +
-            '<circle cx="300" cy="210" r="90" fill="#ffffff"/><text x="300" y="240" font-size="100" text-anchor="middle">' + emoji + '</text></svg>';
-        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        return Store.categoryImage ? Store.categoryImage(category) : '';
+    }
+
+    function formatSize(bytes) {
+        bytes = Number(bytes) || 0;
+        if (!bytes) return '';
+        if (bytes < 1024 * 1024) return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
     }
 
     function showApp() {
@@ -60,6 +66,7 @@
         document.getElementById('page-subtitle').textContent = meta[1];
         if (tab === 'settings') fillSettings();
         if (tab === 'brands') renderBrands();
+        if (tab === 'projects') renderProjects();
         renderAll();
     }
 
@@ -146,6 +153,63 @@
         document.getElementById('brand-logo-preview-empty').hidden = false;
     }
 
+    function renderProjects() {
+        var list = document.getElementById('project-list');
+        if (!list) return;
+        var projects = Store.getProjects();
+        var count = document.getElementById('project-count');
+        if (count) count.textContent = projects.length;
+        if (!projects.length) {
+            list.innerHTML = '<p class="brand-empty">Abhi koi project PDF nahi hai. Left form se project add karein.</p>';
+            return;
+        }
+        list.innerHTML = projects.map(function (p) {
+            var size = formatSize(p.fileSize);
+            return '<article class="admin-project-item">' +
+                '<div class="admin-project-icon">PDF</div>' +
+                '<div class="admin-project-body">' +
+                '<strong>' + esc(p.title || 'Untitled project') + '</strong>' +
+                (p.description ? '<p>' + esc(p.description) + '</p>' : '') +
+                '<small>' + esc(p.fileName || 'No file') + (size ? ' · ' + esc(size) : '') + '</small>' +
+                '<div class="table-actions">' +
+                '<button type="button" class="arc-btn arc-btn-sm arc-btn-ghost" data-edit-project="' + esc(p.id) + '">Edit</button>' +
+                '<button type="button" class="arc-btn arc-btn-sm arc-btn-ghost" data-delete-project="' + esc(p.id) + '">Delete</button>' +
+                '</div></div></article>';
+        }).join('');
+    }
+
+    function resetProjectForm() {
+        var form = document.getElementById('project-form');
+        if (!form) return;
+        form.reset();
+        editingProjectId = null;
+        form.querySelector('[name="id"]').value = '';
+        document.getElementById('project-form-title').textContent = 'Add Project';
+        document.getElementById('cancel-project-edit').hidden = true;
+        document.getElementById('project-form-error').textContent = '';
+        var current = document.getElementById('project-current-file');
+        current.hidden = true;
+        current.textContent = '';
+    }
+
+    function editProject(id) {
+        var p = Store.getProject(id);
+        if (!p) return;
+        editingProjectId = id;
+        var form = document.getElementById('project-form');
+        form.querySelector('[name="id"]').value = p.id;
+        form.querySelector('[name="title"]').value = p.title || '';
+        form.querySelector('[name="description"]').value = p.description || '';
+        document.getElementById('project-form-title').textContent = 'Edit Project';
+        document.getElementById('cancel-project-edit').hidden = false;
+        var current = document.getElementById('project-current-file');
+        current.textContent = 'Current PDF: ' + (p.fileName || 'file') + (p.fileSize ? ' (' + formatSize(p.fileSize) + ')' : '');
+        current.hidden = false;
+        document.getElementById('project-form-error').textContent = '';
+        switchTab('projects');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     function editBrand(id) {
         var b = Store.getBrand(id);
         if (!b) return;
@@ -203,6 +267,7 @@
         renderStats();
         renderProducts();
         renderBrands();
+        renderProjects();
         renderOrders();
     }
 
@@ -358,6 +423,37 @@
         }
     }
 
+    function handleProjectSubmit(e) {
+        e.preventDefault();
+        var form = e.target;
+        var data = new FormData(form);
+        var fileInput = form.querySelector('[name="pdfFile"]');
+        var file = fileInput.files && fileInput.files[0];
+        var error = document.getElementById('project-form-error');
+        error.textContent = '';
+
+        var title = String(data.get('title') || '').trim();
+        if (!title) { error.textContent = 'Project name required hai.'; return; }
+        if (!editingProjectId && !file) { error.textContent = 'PDF file upload karein.'; return; }
+        if (file) {
+            var isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name || '');
+            if (!isPdf) { error.textContent = 'Sirf PDF file upload karein.'; return; }
+            if (file.size > 25 * 1024 * 1024) { error.textContent = 'PDF 25MB se choti honi chahiye.'; return; }
+        }
+
+        var payload = { title: title, description: String(data.get('description') || '').trim() };
+        var save = editingProjectId ? Store.updateProject(editingProjectId, payload, file) : Store.addProject(payload, file);
+
+        save.then(function () {
+            toast(editingProjectId ? 'Project update ho gaya.' : 'Project add ho gaya! About section me show ho raha hai.');
+            resetProjectForm();
+            renderProjects();
+            switchTab('projects');
+        }).catch(function () {
+            error.textContent = 'PDF save nahi ho payi. File choti karein ya dobara try karein.';
+        });
+    }
+
     function handleClick(e) {
         var target = e.target;
 
@@ -399,6 +495,22 @@
         }
         if (target.closest('#cancel-brand-edit') || target.closest('#reset-brand-form')) { resetBrandForm(); return; }
 
+        var editProjectBtn = target.closest('[data-edit-project]');
+        if (editProjectBtn) { editProject(editProjectBtn.getAttribute('data-edit-project')); return; }
+        var delProjectBtn = target.closest('[data-delete-project]');
+        if (delProjectBtn) {
+            var projectId = delProjectBtn.getAttribute('data-delete-project');
+            var project = Store.getProject(projectId);
+            if (project && confirm('"' + project.title + '" project delete karein?')) {
+                Store.deleteProject(projectId).then(function () {
+                    toast('Project deleted.');
+                    renderProjects();
+                });
+            }
+            return;
+        }
+        if (target.closest('#cancel-project-edit') || target.closest('#reset-project-form')) { resetProjectForm(); return; }
+
         var read = target.closest('[data-read-order]');
         if (read) { Store.markOrderRead(read.getAttribute('data-read-order')); renderAll(); return; }
         if (target.closest('#mark-all-read')) { Store.markAllRead(); renderAll(); toast('Sab notifications read ho gayin.'); return; }
@@ -433,7 +545,9 @@
             if (!confirm('Sab data delete kar ke reset karein?')) return;
             Object.keys(Store.keys).forEach(function (key) { localStorage.removeItem(Store.keys[key]); });
             sessionStorage.removeItem(Store.keys.admin);
-            location.reload();
+            Promise.resolve(Store.clearProjectFiles ? Store.clearProjectFiles() : false).then(function () {
+                location.reload();
+            });
         }
     }
 
@@ -456,6 +570,7 @@
         });
         document.getElementById('product-form').addEventListener('submit', handleProductSubmit);
         document.getElementById('brand-form').addEventListener('submit', handleBrandSubmit);
+        document.getElementById('project-form').addEventListener('submit', handleProjectSubmit);
         document.getElementById('settings-form').addEventListener('submit', function (e) {
             e.preventDefault();
             var data = new FormData(e.target);
@@ -490,6 +605,14 @@
                 preview.hidden = false;
                 empty.hidden = true;
             });
+        });
+        var projectFileInput = document.getElementById('project-pdf-file');
+        projectFileInput.addEventListener('change', function () {
+            var file = projectFileInput.files && projectFileInput.files[0];
+            var current = document.getElementById('project-current-file');
+            if (!file) return;
+            current.textContent = 'Selected PDF: ' + file.name + ' (' + formatSize(file.size) + ')';
+            current.hidden = false;
         });
         document.addEventListener('click', handleClick);
         Store.onChange(function () { if (Store.isAdmin()) renderAll(); });

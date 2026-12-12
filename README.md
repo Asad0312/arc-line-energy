@@ -17,6 +17,7 @@ python -m http.server 3000
 - Default password: `admin123` (Settings tab se change karein)
 - Yahan se product **add / edit / delete** kar sakte hain. Image upload ya image URL dono support hain (upload ki image automatically resize ho kar save hoti hai).
 - Har product turant `index.html` ke **Shop** section me dikh jata hai (do tabs khule hon to bhi live sync hota hai).
+- Category filter ab text buttons ki jagah **photo tiles** hain (`assets/img/cat-*.jpg`).
 
 ## Brands / Partner logos
 
@@ -24,6 +25,13 @@ python -m http.server 3000
 - Logo upload PNG/JPG/SVG chalega; transparent PNG support hai aur logo automatically resize ho kar browser me save hota hai.
 - Brand add karne par `index.html` par **Brands We Work With** section automatically show ho jata hai. Agar website address diya ho to logo par click karne se wo site khulti hai.
 - Jitne brands add honge, wo grid me show honge; koi brand na ho to section chhup jata hai.
+
+## About / Projects (PDF upload)
+
+- Admin panel → **Projects** tab se project ka naam, short description aur **PDF file** upload karein (max 25MB).
+- PDF browser ke IndexedDB me save hoti hai, is liye badi files bhi localStorage limit se bahar rah sakti hain.
+- `index.html` par **About** section ke andar project cards show hote hain. Har card ka **View PDF** button PDF ko naye tab me kholta hai.
+- Jitne projects add honge wo grid me show honge; koi project na ho to About section aur nav link chhup jate hain.
 
 ## User flow
 
@@ -56,11 +64,11 @@ Cart drawer nav me 🛒 button se khulta hai. Wahan quantity badal/remove aur "P
 
 Site sirf do pages ki hai:
 
-- `index.html` — store (category images, products, brands, cart)
-- `admin.html` — admin panel (products, brands, notifications, settings)
+- `index.html` — store (category photo tiles, products, About projects, brands, cart)
+- `admin.html` — admin panel (products, brands, projects/PDFs, notifications, settings)
 
 Koi preloader, custom cursor, particles, scroll animation ya dark/light theme toggle nahi hai.
 
 ## Important limitation
 
-Ye **demo/static** version hai: products, users, cart aur notifications current **browser ke localStorage** me rehte hain. Do alag devices/users ke liye shared data chahiye to backend (Node/Express + database) aur real WhatsApp API webhook lagana hoga. Password hashing bhi demo-level hai; production ke liye secure auth use karein.
+Ye **demo/static** version hai: products, users, cart aur notifications current **browser ke localStorage** me rehte hain, aur project PDFs browser ke **IndexedDB** me. Do alag devices/users ke liye shared data chahiye to backend (Node/Express + database), PDF storage (S3/Cloudinary) aur real WhatsApp API webhook lagana hoga. Password hashing bhi demo-level hai; production ke liye secure auth use karein.

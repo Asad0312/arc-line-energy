@@ -14,8 +14,13 @@
         cart: 'arc_cart',
         orders: 'arc_orders',
         settings: 'arc_settings',
-        brands: 'arc_brands'
+        brands: 'arc_brands',
+        projects: 'arc_projects'
     };
+
+    var FILE_DB = 'arc_line_energy_files';
+    var FILE_STORE = 'files';
+    var dbPromise = null;
 
     var DEFAULTS = {
         adminPassword: 'admin123',
@@ -53,17 +58,93 @@
         return (h >>> 0).toString(16);
     }
 
-    function placeholder(emoji, label) {
-        var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="420" viewBox="0 0 600 420">' +
-            '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
-            '<stop offset="0" stop-color="#eef1f4"/><stop offset="1" stop-color="#dfe5ea"/>' +
-            '</linearGradient></defs>' +
-            '<rect width="600" height="420" fill="url(#g)"/>' +
-            '<circle cx="300" cy="170" r="88" fill="rgba(31,143,106,.10)"/>' +
-            '<text x="300" y="215" font-size="110" text-anchor="middle">' + emoji + '</text>' +
-            '<text x="300" y="350" font-size="26" font-family="sans-serif" fill="#4b5563" text-anchor="middle">' + label + '</text>' +
-            '</svg>';
-        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    // Category photos (used for filter tiles and default product images).
+    var CATEGORY_IMAGES = {
+        all: 'assets/img/cat-all.webp',
+        panels: 'assets/img/cat-panels.jpg',
+        inverters: 'assets/img/cat-inverters.jpg',
+        batteries: 'assets/img/cat-batteries.jpg',
+        accessories: 'assets/img/cat-accessories.jpg',
+        services: 'assets/img/cat-services.jpg',
+        other: 'assets/img/cat-all.webp'
+    };
+
+    function categoryKey(name) {
+        var n = String(name || '').toLowerCase();
+        if (n === 'all') return 'all';
+        if (/panel|solar|plate/.test(n)) return 'panels';
+        if (/invert|hybrid|converter/.test(n)) return 'inverters';
+        if (/batter|cell|accumulator/.test(n)) return 'batteries';
+        if (/cable|wire|access|mount|tool/.test(n)) return 'accessories';
+        if (/service|install|repair/.test(n)) return 'services';
+        return 'other';
+    }
+
+    function categoryImage(name) {
+        return CATEGORY_IMAGES[categoryKey(name)] || CATEGORY_IMAGES.other;
+    }
+
+    // ---------- IndexedDB helpers (project PDF files) ----------
+    function openFileDB() {
+        if (dbPromise) return dbPromise;
+        dbPromise = new Promise(function (resolve, reject) {
+            if (!window.indexedDB) { reject(new Error('IndexedDB is not available')); return; }
+            var req = indexedDB.open(FILE_DB, 1);
+            req.onupgradeneeded = function () {
+                var db = req.result;
+                if (!db.objectStoreNames.contains(FILE_STORE)) db.createObjectStore(FILE_STORE);
+            };
+            req.onsuccess = function () { resolve(req.result); };
+            req.onerror = function () { reject(req.error); };
+        });
+        return dbPromise;
+    }
+
+    function idbPut(key, value) {
+        return openFileDB().then(function (db) {
+            return new Promise(function (resolve, reject) {
+                var tx = db.transaction(FILE_STORE, 'readwrite');
+                tx.objectStore(FILE_STORE).put(value, key);
+                tx.oncomplete = function () { resolve(true); };
+                tx.onerror = function () { reject(tx.error); };
+                tx.onabort = function () { reject(tx.error); };
+            });
+        });
+    }
+
+    function idbGet(key) {
+        return openFileDB().then(function (db) {
+            return new Promise(function (resolve, reject) {
+                var tx = db.transaction(FILE_STORE, 'readonly');
+                var req = tx.objectStore(FILE_STORE).get(key);
+                req.onsuccess = function () { resolve(req.result || null); };
+                req.onerror = function () { reject(req.error); };
+            });
+        });
+    }
+
+    function idbDelete(key) {
+        return openFileDB().then(function (db) {
+            return new Promise(function (resolve, reject) {
+                var tx = db.transaction(FILE_STORE, 'readwrite');
+                tx.objectStore(FILE_STORE).delete(key);
+                tx.oncomplete = function () { resolve(true); };
+                tx.onerror = function () { reject(tx.error); };
+                tx.onabort = function () { reject(tx.error); };
+            });
+        });
+    }
+
+    function idbClear() {
+        return openFileDB().then(function (db) {
+            return new Promise(function (resolve, reject) {
+                var tx = db.transaction(FILE_STORE, 'readwrite');
+                tx.objectStore(FILE_STORE).clear();
+                tx.oncomplete = function () { resolve(true); };
+                tx.onerror = function () { reject(tx.error); };
+                tx.onabort = function () { reject(tx.error); };
+            });
+        });
     }
 
     function seedProducts() {
@@ -76,7 +157,7 @@
                 price: 28500,
                 stock: 20,
                 description: 'High efficiency monocrystalline panel with 25-year performance warranty. Ideal for homes and small businesses.',
-                image: placeholder('☀️', 'Solar Panel'),
+                image: categoryImage('Panels'),
                 badge: 'Best Seller',
                 createdAt: Date.now()
             },
@@ -87,7 +168,7 @@
                 price: 145000,
                 stock: 8,
                 description: 'Smart hybrid inverter with battery support, remote monitoring and silent operation.',
-                image: placeholder('🔌', 'Hybrid Inverter'),
+                image: categoryImage('Inverters'),
                 badge: '',
                 createdAt: Date.now()
             },
@@ -98,11 +179,27 @@
                 price: 89000,
                 stock: 12,
                 description: 'Deep-cycle lithium battery with long life, fast charging and built-in protection.',
-                image: placeholder('🔋', 'Lithium Battery'),
+                image: categoryImage('Batteries'),
                 badge: 'New',
                 createdAt: Date.now()
             }
         ]);
+    }
+
+    // Older demo seeds used SVG icon images. Swap those for real photos
+    // without touching images uploaded from the admin panel.
+    function upgradeLegacyImages() {
+        var list = read(KEYS.products, null);
+        if (!Array.isArray(list) || !list.length) return;
+        var changed = false;
+        list = list.map(function (p) {
+            if (p && typeof p.image === 'string' && p.image.indexOf('data:image/svg+xml') === 0) {
+                changed = true;
+                return Object.assign({}, p, { image: categoryImage(p.category) });
+            }
+            return p;
+        });
+        if (changed) write(KEYS.products, list);
     }
 
     // ---------- Settings ----------
@@ -118,6 +215,7 @@
     // ---------- Products ----------
     function getProducts() {
         seedProducts();
+        upgradeLegacyImages();
         return read(KEYS.products, []);
     }
     function saveProducts(list) {
@@ -174,6 +272,59 @@
     }
     function getBrand(id) {
         return getBrands().find(function (b) { return b.id === id; }) || null;
+    }
+
+    // ---------- Projects (About section, PDF files) ----------
+    function getProjects() {
+        return read(KEYS.projects, []);
+    }
+    function saveProjects(list) {
+        write(KEYS.projects, list);
+    }
+    function getProject(id) {
+        return getProjects().find(function (p) { return p.id === id; }) || null;
+    }
+    function addProject(data, file) {
+        var item = Object.assign({ id: uid(), createdAt: Date.now() }, data || {});
+        item.fileName = file ? file.name : '';
+        item.fileSize = file ? file.size : 0;
+        var list = getProjects();
+        list.unshift(item);
+        saveProjects(list);
+        if (!file) return Promise.resolve(item);
+        return idbPut(item.id, file).then(function () { return item; }).catch(function (err) {
+            saveProjects(getProjects().filter(function (p) { return p.id !== item.id; }));
+            throw err;
+        });
+    }
+    function updateProject(id, data, file) {
+        var list = getProjects();
+        var index = list.findIndex(function (p) { return p.id === id; });
+        if (index === -1) return Promise.reject(new Error('Project not found'));
+        var patch = Object.assign({}, data || {}, { updatedAt: Date.now() });
+        if (file) {
+            patch.fileName = file.name;
+            patch.fileSize = file.size;
+        }
+        list[index] = Object.assign({}, list[index], patch);
+        saveProjects(list);
+        if (!file) return Promise.resolve(list[index]);
+        return idbPut(id, file).then(function () { return list[index]; });
+    }
+    function deleteProject(id) {
+        saveProjects(getProjects().filter(function (p) { return p.id !== id; }));
+        return idbDelete(id).catch(function () { return false; });
+    }
+    function getProjectFile(id) {
+        return idbGet(id);
+    }
+    function getProjectFileURL(id) {
+        return idbGet(id).then(function (blob) {
+            return blob ? URL.createObjectURL(blob) : '';
+        });
+    }
+    function clearProjectFiles() {
+        return idbClear().catch(function () { return false; });
     }
 
     // ---------- Users / auth ----------
@@ -373,6 +524,7 @@
         keys: KEYS,
         getSettings: getSettings,
         saveSettings: saveSettings,
+        categoryImage: categoryImage,
         getProducts: getProducts,
         getProduct: getProduct,
         addProduct: addProduct,
@@ -383,6 +535,14 @@
         addBrand: addBrand,
         updateBrand: updateBrand,
         deleteBrand: deleteBrand,
+        getProjects: getProjects,
+        getProject: getProject,
+        addProject: addProject,
+        updateProject: updateProject,
+        deleteProject: deleteProject,
+        getProjectFile: getProjectFile,
+        getProjectFileURL: getProjectFileURL,
+        clearProjectFiles: clearProjectFiles,
         getUsers: getUsers,
         register: register,
         login: login,

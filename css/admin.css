@@ -78,6 +78,7 @@
 }
 .admin-logo { margin-bottom: 30px; }
 .admin-logo .logo-icon { width: 38px; height: 38px; font-size: 18px; border-radius: 11px; }
+.admin-logo .logo-icon img { width: 100%; height: 100%; object-fit: cover; }
 .admin-logo .logo-text { font-size: 16px; }
 .admin-side-label { font-size: 10px; letter-spacing: .16em; color: #7f8a96; margin: 0 0 10px 12px; }
 .admin-nav { display: grid; gap: 5px; }
@@ -192,6 +193,37 @@
 .admin-brand-body a:hover { text-decoration: underline; }
 .brand-no-site { color: #8a949f; font-size: 11px; }
 .brand-empty { color: #8a949f; font-size: 12.5px; padding: 20px 4px; grid-column: 1 / -1; }
+
+/* ---------- Projects (About PDFs) ---------- */
+.admin-project-grid { display: grid; gap: 10px; }
+.admin-project-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid rgba(255, 255, 255, .09);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, .035);
+}
+.admin-project-icon {
+    width: 42px;
+    height: 52px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, .14);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    color: #8fd6c2;
+}
+.admin-project-body { display: grid; gap: 4px; min-width: 0; }
+.admin-project-body strong { font-size: 12.5px; color: #f5f7fa; }
+.admin-project-body p { font-size: 11.5px; color: #9aa3af; }
+.admin-project-body small { font-size: 10.5px; color: #8a949f; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-project-body .table-actions { margin-top: 4px; }
+.project-current-file { font-size: 11.5px; color: #8fd6c2; margin-top: 12px; }
 
 /* ---------- Notifications ---------- */
 .unread-pill { background: #1f8f6a; color: #f5f7fa; border-radius: 999px; padding: 1px 7px; font-size: 10px; margin-left: 5px; }

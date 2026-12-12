@@ -3,43 +3,76 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Arc Line Energy — Store</title>
+    <title>Arc Line Energy — Solar &amp; Electrical Store</title>
     <link rel="stylesheet" href="./css/style.css">
     <link rel="stylesheet" href="./css/shop.css">
 </head>
 <body>
+    <div class="announcement-bar">
+        <div class="container announcement-inner">
+            <p>Confirm price on WhatsApp before placing your order. 🙂</p>
+        </div>
+    </div>
+
     <header class="site-header">
         <div class="container header-inner">
             <a href="./index.html" class="logo">
-                <span class="logo-mark"></span>
+                <span class="logo-mark"><img src="./assets/img/cat-panels.jpg" alt=""></span>
                 <span class="logo-text">ARC LINE <b>ENERGY</b></span>
             </a>
             <nav class="main-nav" id="main-nav">
                 <a href="#products">Shop</a>
-                <a href="#brands" id="brands-link">Brands</a>
+                <a href="#about" id="about-link" hidden>About</a>
+                <a href="#brands" id="brands-link" hidden>Brands</a>
                 <a href="./admin.html">Admin</a>
-                <button type="button" class="cart-toggle" id="cart-toggle">Cart <span class="cart-count">0</span></button>
             </nav>
-            <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Toggle menu" aria-expanded="false">Menu</button>
+            <div class="header-actions">
+                <button type="button" class="cart-toggle" id="cart-toggle">Cart <span class="cart-count">0</span></button>
+                <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Toggle menu" aria-expanded="false">Menu</button>
+            </div>
         </div>
     </header>
 
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <div class="container">
+            <a href="./index.html">Home</a>
+            <span>/</span>
+            <span>Store</span>
+        </div>
+    </nav>
+
     <main>
-        <section class="page-intro">
+        <section class="store-banner">
             <div class="container">
-                <p class="eyebrow">Arc Line Energy Store</p>
+                <p class="banner-tag">Arc Line Energy Store</p>
                 <h1>Solar &amp; Electrical Products</h1>
-                <p>Category choose karein aur products dekhein. Cart me add karke order place karein.</p>
+                <p class="banner-text">Panels, inverters, batteries aur accessories — category choose karein aur seedha cart me add karein.</p>
+                <a href="#products" class="banner-btn">Shop Now</a>
             </div>
         </section>
 
         <section class="section shop-section" id="products">
             <div class="container">
+                <div class="shop-heading">
+                    <h2>All Products</h2>
+                    <p>Genuine products with best prices</p>
+                </div>
                 <div class="shop-toolbar">
-                    <div class="shop-filters" id="product-filters"></div>
                     <input type="search" class="shop-search" id="product-search" placeholder="Search products...">
                 </div>
+                <div class="shop-filters" id="product-filters"></div>
                 <div class="product-grid" id="product-grid"></div>
+            </div>
+        </section>
+
+        <section class="section about-section" id="about" hidden>
+            <div class="container">
+                <div class="section-head">
+                    <p class="eyebrow">About Our Work</p>
+                    <h2>Our Projects</h2>
+                    <p class="section-sub">Hamare completed solar aur electrical projects ki details PDF me dekhein.</p>
+                </div>
+                <div class="projects-grid" id="projects-grid"></div>
             </div>
         </section>
 
@@ -56,11 +89,19 @@
 
     <footer class="site-footer">
         <div class="container footer-inner">
-            <div class="footer-col">
+            <div class="footer-col footer-about">
                 <p class="footer-brand">ARC LINE ENERGY</p>
-                <p>Solar installation and electrical products.</p>
+                <p>Solar installation and electrical products. Quality equipment, honest prices and reliable service.</p>
+            </div>
+            <div class="footer-col">
+                <p class="footer-title">Quick Links</p>
+                <a href="#products">Shop</a>
+                <a href="#about">About</a>
+                <a href="#brands">Brands</a>
+                <a href="./admin.html">Admin</a>
             </div>
             <div class="footer-col footer-contact">
+                <p class="footer-title">Contact</p>
                 <p>Lahore, Pakistan</p>
                 <p>info@arclineenergy.com</p>
                 <p>+92 300 1234567</p>
@@ -74,6 +115,7 @@
     <script src="./js/store.js"></script>
     <script src="./js/shop.js"></script>
     <script src="./js/brands.js"></script>
+    <script src="./js/projects.js"></script>
     <script src="./js/main.js"></script>
 </body>
 </html>

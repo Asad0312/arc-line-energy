@@ -62,38 +62,9 @@
         }
     }
 
-    // Simple line-art illustrations used as category images.
-    var CATEGORY_ART = {
-        all: '<rect x="86" y="52" width="26" height="26" rx="7"/><rect x="128" y="52" width="26" height="26" rx="7"/>' +
-            '<rect x="86" y="94" width="26" height="26" rx="7"/><rect x="128" y="94" width="26" height="26" rx="7"/>',
-        panels: '<circle cx="140" cy="58" r="11"/><path d="M140 40v-5M140 81v-5M159 58h5M116 58h5M153 45l4-4M123 75l4-4M153 71l4 4M123 41l4 4"/>' +
-            '<rect x="78" y="82" width="76" height="42" rx="5"/><path d="M103 82v42M129 82v42M78 103h76"/>',
-        inverters: '<rect x="84" y="48" width="72" height="68" rx="12"/><path d="M116 59l-13 24h12l-4 18 17-26h-12z"/>',
-        batteries: '<rect x="84" y="58" width="62" height="48" rx="9"/><path d="M146 72v20"/><path d="M98 72v20M112 72v20M126 72v20"/>',
-        accessories: '<path d="M104 50v16M136 50v16"/><path d="M94 66h52v12a26 26 0 0 1-52 0z"/><path d="M120 104v14"/>',
-        services: '<circle cx="120" cy="80" r="16"/><path d="M120 48v9M120 103v9M88 80h9M143 80h9M97 57l6 6M137 97l6 6M143 57l-6 6M103 97l-6 6"/>',
-        other: '<path d="M126 46l-26 42h20l-8 36 30-50h-20z"/>'
-    };
-
-    function categoryKey(name) {
-        var n = String(name || '').toLowerCase();
-        if (n === 'all') return 'all';
-        if (/panel|solar|plate/.test(n)) return 'panels';
-        if (/invert|hybrid|converter/.test(n)) return 'inverters';
-        if (/batter|cell|accumulator/.test(n)) return 'batteries';
-        if (/cable|wire|access|mount|tool/.test(n)) return 'accessories';
-        if (/service|install|repair/.test(n)) return 'services';
-        return 'other';
-    }
-
+    // Category photos are supplied by the shared store.
     function categoryImage(name) {
-        var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="170" viewBox="0 0 240 170">' +
-            '<rect width="240" height="170" fill="#eef1f4"/>' +
-            '<circle cx="120" cy="82" r="56" fill="#ffffff"/>' +
-            '<g fill="none" stroke="#374151" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">' +
-            (CATEGORY_ART[categoryKey(name)] || CATEGORY_ART.other) + '</g>' +
-            '</svg>';
-        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        return Store.categoryImage ? Store.categoryImage(name) : '';
     }
 
     function renderFilters() {
@@ -139,10 +110,10 @@
         grid.innerHTML = list.map(function (p) {
             var soldOut = Number(p.stock) <= 0;
             return '<article class="product-card" data-product-id="' + esc(p.id) + '">' +
-                '<div class="product-image"><img src="' + esc(p.image || '') + '" alt="' + esc(p.name) + '" loading="lazy">' +
+                '<div class="product-image"><img src="' + esc(p.image || categoryImage(p.category)) + '" alt="' + esc(p.name) + '" loading="lazy">' +
                 (p.badge ? '<span class="product-badge">' + esc(p.badge) + '</span>' : '') + '</div>' +
                 '<div class="product-body">' +
-                '<span class="product-category">' + esc(p.category || 'General') + '</span>' +
+                '<span class="product-vendor">' + esc(p.category || 'General') + '</span>' +
                 '<h3 class="product-name">' + esc(p.name) + '</h3>' +
                 '<p class="product-desc">' + esc(p.description || '') + '</p>' +
                 '<div class="product-bottom"><span class="product-price"><small>Rs </small>' + Store.money(p.price) + '</span>' +
@@ -180,8 +151,8 @@
         var user = Store.getSession();
         var soldOut = Number(p.stock) <= 0;
 
-        var html = '<img class="modal-product-img" src="' + esc(p.image || '') + '" alt="' + esc(p.name) + '">' +
-            '<div class="modal-content"><span class="product-category">' + esc(p.category || 'General') + '</span>' +
+        var html = '<img class="modal-product-img" src="' + esc(p.image || categoryImage(p.category)) + '" alt="' + esc(p.name) + '">' +
+            '<div class="modal-content"><span class="product-vendor">' + esc(p.category || 'General') + '</span>' +
             '<h3>' + esc(p.name) + '</h3>' +
             '<div class="modal-meta"><span class="modal-price">Rs ' + Store.money(p.price) + '</span>' +
             '<span class="product-stock' + (soldOut ? ' out' : '') + '">' + (soldOut ? 'Out of stock' : esc(p.stock) + ' in stock') + '</span></div>' +
