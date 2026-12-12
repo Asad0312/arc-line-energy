@@ -136,6 +136,7 @@
             '<button type="submit" class="arc-btn arc-btn-primary">Login</button></form>' +
             '<form class="auth-form" id="arc-signup-form"' + (state.authTab === 'signup' ? '' : ' hidden') + '>' +
             '<div class="field"><label>Name</label><input type="text" name="name" aria-label="Name" placeholder="Your name" required></div>' +
+            '<div class="field"><label>Phone Number</label><input type="tel" name="phone" aria-label="Phone Number" placeholder="03xx xxxxxxx" required></div>' +
             '<div class="field"><label>Email</label><input type="email" name="email" aria-label="Email" placeholder="you@example.com" required></div>' +
             '<div class="field"><label>Password</label><input type="password" name="password" aria-label="Password" placeholder="Min 6 characters" minlength="6" required></div>' +
             '<p class="form-error" data-auth-error></p>' +
@@ -246,7 +247,7 @@
         if (form.id === 'arc-login-form') {
             result = Store.login(data.get('email'), data.get('password'));
         } else {
-            result = Store.register(data.get('name'), data.get('email'), data.get('password'));
+            result = Store.register(data.get('name'), data.get('email'), data.get('password'), data.get('phone'));
         }
         if (!result.ok) {
             var error = form.querySelector('[data-auth-error]');

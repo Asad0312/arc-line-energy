@@ -14,6 +14,7 @@
         brands: ['Brands', 'Partner brand logos jo website par show honge'],
         projects: ['About', 'About section ke project PDFs manage karein'],
         orders: ['Notifications', 'Cart alerts aur service bookings from your customers'],
+        customers: ['Customers', 'Signup customers, phone numbers aur WhatsApp contact'],
         settings: ['Settings', 'Admin password aur WhatsApp configuration']
     };
     var currentTab = 'dashboard';
@@ -75,10 +76,12 @@
         if (!box) return;
         var products = Store.getProducts();
         var orders = Store.getOrders();
+        var customers = Store.getUsers();
         var unread = orders.filter(function (o) { return !o.read; }).length;
         var total = orders.reduce(function (sum, o) { return sum + (Number(o.total) || 0); }, 0);
         box.innerHTML = [
             stat('Total Products', products.length),
+            stat('Customers', customers.length),
             stat('Bookings & Alerts', orders.length),
             stat('Unread', unread, 'alert'),
             stat('Cart Value (Rs)', Store.money(total))
@@ -257,7 +260,8 @@
             '<div class="order-head"><strong><span class="order-tag' + (isService ? ' service' : '') + '">' +
             (isService ? 'Service' : 'Cart') + '</span> #' + esc(String(o.id).slice(-6).toUpperCase()) + '</strong>' +
             '<small>' + esc(new Date(o.createdAt).toLocaleString('en-PK')) + '</small></div>' +
-            '<p class="order-customer">👤 ' + esc(o.customer.name) + ' — ' + esc(o.customer.email) + '</p>' +
+            '<p class="order-customer">👤 ' + esc(o.customer.name) + ' — ' + esc(o.customer.email) +
+            (o.customer.phone ? '<br>📞 ' + esc(o.customer.phone) : '') + '</p>' +
             body +
             '<div class="order-actions">' +
             (url ? '<a class="arc-btn arc-btn-sm arc-btn-primary" href="' + esc(url) + '" target="_blank" rel="noopener">WhatsApp par bhejein</a>' : '') +
@@ -282,12 +286,44 @@
         }
     }
 
+    function customerWhatsapp(user) {
+        var digits = String(user.phone || '').replace(/[^0-9]/g, '');
+        if (!digits) return '';
+        if (digits.charAt(0) === '0') digits = '92' + digits.slice(1);
+        else if (digits.length === 10 && digits.charAt(0) === '3') digits = '92' + digits;
+        var text = 'Assalam o Alaikum ' + user.name + ', Arc Line Energy se raabta kar rahe hain.';
+        return 'https://wa.me/' + digits + '?text=' + encodeURIComponent(text);
+    }
+
+    function renderCustomers() {
+        var tbody = document.getElementById('customer-rows');
+        if (!tbody) return;
+        var users = Store.getUsers().slice().sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+        var count = document.getElementById('customer-count');
+        if (count) count.textContent = users.length;
+        if (!users.length) {
+            tbody.innerHTML = '<tr><td colspan="5" class="table-empty">Abhi koi customer signup nahi hua. Jab user account banayega, uska naam, phone aur email yahan show hoga.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = users.map(function (u) {
+            var wa = customerWhatsapp(u);
+            return '<tr>' +
+                '<td><strong>' + esc(u.name) + '</strong><br><small>#' + esc(String(u.id).slice(-5)) + '</small></td>' +
+                '<td>' + (u.phone ? '<span class="customer-phone">' + esc(u.phone) + '</span>' : '<span class="customer-no-phone">Not provided</span>') + '</td>' +
+                '<td>' + esc(u.email) + '</td>' +
+                '<td>' + esc(new Date(u.createdAt || Date.now()).toLocaleDateString('en-PK')) + '</td>' +
+                '<td>' + (wa ? '<a class="arc-btn arc-btn-sm arc-btn-primary" href="' + esc(wa) + '" target="_blank" rel="noopener">WhatsApp</a>' : '—') + '</td>' +
+                '</tr>';
+        }).join('');
+    }
+
     function renderAll() {
         renderStats();
         renderProducts();
         renderBrands();
         renderProjects();
         renderOrders();
+        renderCustomers();
     }
 
     function fillSettings() {

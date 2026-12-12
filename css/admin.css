@@ -198,6 +198,9 @@
     border-bottom: 1px solid #e8e8e8;
 }
 .admin-table td { padding: 12px; border-bottom: 1px solid #f0f0f0; color: #3a3a3a; vertical-align: middle; }
+.admin-table td small { color: #8a8a8a; font-size: 11px; }
+.customer-phone { font-weight: 700; color: #0b0335; }
+.customer-no-phone { color: #8a8a8a; font-size: 11px; }
 .admin-product-cell { display: flex; align-items: center; gap: 11px; }
 .admin-product-cell img { width: 46px; height: 46px; object-fit: cover; border-radius: 4px; background: #f6f6f6; }
 .admin-product-cell strong { display: block; color: #232323; font-size: 12.5px; }

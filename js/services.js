@@ -103,6 +103,7 @@
             '<button type="submit" class="arc-btn arc-btn-primary">Login &amp; Continue</button></form>' +
             '<form class="auth-form" id="service-signup-form"' + (state.authTab === 'signup' ? '' : ' hidden') + '>' +
             '<div class="field"><label>Name</label><input type="text" name="name" aria-label="Name" placeholder="Your name" required></div>' +
+            '<div class="field"><label>Phone Number</label><input type="tel" name="phone" aria-label="Phone Number" placeholder="03xx xxxxxxx" required></div>' +
             '<div class="field"><label>Email</label><input type="email" name="email" aria-label="Email" placeholder="you@example.com" required></div>' +
             '<div class="field"><label>Password</label><input type="password" name="password" aria-label="Password" placeholder="Min 6 characters" minlength="6" required></div>' +
             '<p class="form-error" data-auth-error></p>' +
@@ -125,7 +126,7 @@
             '<button type="button" class="arc-btn arc-btn-sm arc-btn-ghost" id="service-logout">Logout</button></div>' +
             '<div class="booking-row">' +
             '<div class="field"><label>Full Name</label><input type="text" name="name" value="' + esc(user.name || '') + '" required></div>' +
-            '<div class="field"><label>Phone</label><input type="tel" name="phone" placeholder="03xx xxxxxxx" required></div>' +
+            '<div class="field"><label>Phone</label><input type="tel" name="phone" value="' + esc(user.phone || '') + '" placeholder="03xx xxxxxxx" required></div>' +
             '</div>' +
             '<div class="field"><label>Email</label><input type="email" name="email" value="' + esc(user.email || '') + '" required></div>' +
             '<div class="field"><label>Address</label><input type="text" name="address" placeholder="House, area, city" required></div>' +
@@ -203,7 +204,7 @@
         var data = new FormData(form);
         var result = form.id === 'service-login-form'
             ? Store.login(data.get('email'), data.get('password'))
-            : Store.register(data.get('name'), data.get('email'), data.get('password'));
+            : Store.register(data.get('name'), data.get('email'), data.get('password'), data.get('phone'));
 
         if (!result.ok) {
             var error = form.querySelector('[data-auth-error]');

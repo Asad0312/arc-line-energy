@@ -331,13 +331,20 @@
     function getUsers() {
         return read(KEYS.users, []);
     }
-    function register(name, email, password) {
+    function register(name, email, password, phone) {
         var users = getUsers();
         email = String(email || '').trim().toLowerCase();
         if (users.some(function (u) { return u.email === email; })) {
             return { ok: false, error: 'Email already registered. Please login.' };
         }
-        var user = { id: uid(), name: name.trim(), email: email, password: hash(password), createdAt: Date.now() };
+        var user = {
+            id: uid(),
+            name: name.trim(),
+            email: email,
+            phone: String(phone || '').trim(),
+            password: hash(password),
+            createdAt: Date.now()
+        };
         users.push(user);
         write(KEYS.users, users);
         write(KEYS.session, user.id);
@@ -353,7 +360,7 @@
         return { ok: true, user: publicUser(user) };
     }
     function publicUser(user) {
-        return { id: user.id, name: user.name, email: user.email };
+        return { id: user.id, name: user.name, email: user.email, phone: user.phone || '' };
     }
     function getSession() {
         var id = read(KEYS.session, null);
@@ -454,6 +461,7 @@
         }
         lines = ['🛒 *New Cart Notification — Arc Line Energy*', '', 'Order ID: #' + order.id.slice(-6).toUpperCase()];
         lines.push('Customer: ' + order.customer.name + ' (' + order.customer.email + ')');
+        if (order.customer.phone) lines.push('Phone: ' + order.customer.phone);
         lines.push('');
         order.items.forEach(function (item) {
             lines.push('• ' + item.qty + 'x ' + item.name + ' — Rs ' + money(item.price * item.qty));
@@ -496,7 +504,7 @@
         var user = getSession();
         var notice = {
             id: uid(),
-            customer: user ? { name: user.name, email: user.email } : { name: 'Guest', email: '-' },
+            customer: user ? { name: user.name, email: user.email, phone: user.phone || '' } : { name: 'Guest', email: '-', phone: '' },
             items: cart.items,
             total: cart.total,
             createdAt: Date.now(),
