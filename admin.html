@@ -12,9 +12,9 @@
     <!-- Admin login -->
     <section class="admin-login" id="admin-login">
         <form class="admin-login-card" id="admin-login-form">
-            <div class="admin-login-icon">⚡</div>
+            <div class="admin-login-icon"><img src="./assets/img/cat-panels.jpg" alt="Arc Line Energy"></div>
             <h1>ARC<span>LINE</span> Admin</h1>
-            <p>Products, cart notifications aur settings manage karein.</p>
+            <p>Products, About projects, cart notifications aur settings manage karein.</p>
             <div class="field">
                 <label>Admin Password</label>
                 <input type="password" name="password" aria-label="Admin Password" placeholder="Default: admin123" required>
@@ -38,7 +38,7 @@
                 <button type="button" class="admin-tab" data-tab="products">📦 <span>Products</span></button>
                 <button type="button" class="admin-tab" data-tab="product-form">➕ <span>Add Product</span></button>
                 <button type="button" class="admin-tab" data-tab="brands">🏷️ <span>Brands</span></button>
-                <button type="button" class="admin-tab" data-tab="projects">📁 <span>Projects</span></button>
+                <button type="button" class="admin-tab" data-tab="projects">📄 <span>About</span></button>
                 <button type="button" class="admin-tab" data-tab="orders">🔔 <span>Notifications <b id="side-unread">0</b></span></button>
                 <button type="button" class="admin-tab" data-tab="settings">⚙️ <span>Settings</span></button>
             </nav>
@@ -174,11 +174,11 @@
                 </div>
             </section>
 
-            <!-- Projects / About -->
+            <!-- About / project PDFs -->
             <section class="admin-panel" data-panel="projects" hidden>
                 <div class="admin-columns">
                     <div class="admin-card admin-form-card admin-brand-form-card">
-                        <div class="admin-card-head"><h3 id="project-form-title">Add Project</h3>
+                        <div class="admin-card-head"><h3 id="project-form-title">Add About Project</h3>
                             <button type="button" class="admin-link" id="cancel-project-edit" hidden>Cancel edit</button></div>
                         <form id="project-form" class="admin-product-form">
                             <input type="hidden" name="id" id="project-id">
@@ -200,7 +200,7 @@
                         </form>
                     </div>
                     <div class="admin-card">
-                        <div class="admin-card-head"><h3>Project PDFs <b id="project-count" class="unread-pill">0</b></h3></div>
+                        <div class="admin-card-head"><h3>About Projects <b id="project-count" class="unread-pill">0</b></h3></div>
                         <div id="project-list" class="admin-project-grid"></div>
                     </div>
                 </div>

@@ -28,7 +28,7 @@ python -m http.server 3000
 
 ## About / Projects (PDF upload)
 
-- Admin panel → **Projects** tab se project ka naam, short description aur **PDF file** upload karein (max 25MB).
+- Admin panel → **About** tab se project ka naam, short description aur **PDF file** upload karein (max 25MB).
 - PDF browser ke IndexedDB me save hoti hai, is liye badi files bhi localStorage limit se bahar rah sakti hain.
 - `index.html` par **About** section ke andar project cards show hote hain. Har card ka **View PDF** button PDF ko naye tab me kholta hai.
 - Jitne projects add honge wo grid me show honge; koi project na ho to About section aur nav link chhup jate hain.
@@ -65,7 +65,7 @@ Cart drawer nav me 🛒 button se khulta hai. Wahan quantity badal/remove aur "P
 Site sirf do pages ki hai:
 
 - `index.html` — store (category photo tiles, products, About projects, brands, cart)
-- `admin.html` — admin panel (products, brands, projects/PDFs, notifications, settings)
+- `admin.html` — admin panel (products, brands, About/PDFs, notifications, settings)
 
 Koi preloader, custom cursor, particles, scroll animation ya dark/light theme toggle nahi hai.
 

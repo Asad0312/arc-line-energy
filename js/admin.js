@@ -12,7 +12,7 @@
         products: ['Products', 'Add, edit ya delete products'],
         'product-form': ['Product Editor', 'Naya product ya existing product edit karein'],
         brands: ['Brands', 'Partner brand logos jo website par show honge'],
-        projects: ['Projects', 'About section ke project PDFs manage karein'],
+        projects: ['About', 'About section ke project PDFs manage karein'],
         orders: ['Notifications', 'Cart alerts from your customers'],
         settings: ['Settings', 'Admin password aur WhatsApp configuration']
     };
@@ -160,7 +160,7 @@
         var count = document.getElementById('project-count');
         if (count) count.textContent = projects.length;
         if (!projects.length) {
-            list.innerHTML = '<p class="brand-empty">Abhi koi project PDF nahi hai. Left form se project add karein.</p>';
+            list.innerHTML = '<p class="brand-empty">Abhi koi About project PDF nahi hai. Left form se project add karein.</p>';
             return;
         }
         list.innerHTML = projects.map(function (p) {
@@ -184,7 +184,7 @@
         form.reset();
         editingProjectId = null;
         form.querySelector('[name="id"]').value = '';
-        document.getElementById('project-form-title').textContent = 'Add Project';
+        document.getElementById('project-form-title').textContent = 'Add About Project';
         document.getElementById('cancel-project-edit').hidden = true;
         document.getElementById('project-form-error').textContent = '';
         var current = document.getElementById('project-current-file');
@@ -200,7 +200,7 @@
         form.querySelector('[name="id"]').value = p.id;
         form.querySelector('[name="title"]').value = p.title || '';
         form.querySelector('[name="description"]').value = p.description || '';
-        document.getElementById('project-form-title').textContent = 'Edit Project';
+        document.getElementById('project-form-title').textContent = 'Edit About Project';
         document.getElementById('cancel-project-edit').hidden = false;
         var current = document.getElementById('project-current-file');
         current.textContent = 'Current PDF: ' + (p.fileName || 'file') + (p.fileSize ? ' (' + formatSize(p.fileSize) + ')' : '');
@@ -445,7 +445,7 @@
         var save = editingProjectId ? Store.updateProject(editingProjectId, payload, file) : Store.addProject(payload, file);
 
         save.then(function () {
-            toast(editingProjectId ? 'Project update ho gaya.' : 'Project add ho gaya! About section me show ho raha hai.');
+            toast(editingProjectId ? 'About project update ho gaya.' : 'About project add ho gaya! Website ke About section me show ho raha hai.');
             resetProjectForm();
             renderProjects();
             switchTab('projects');
@@ -501,7 +501,7 @@
         if (delProjectBtn) {
             var projectId = delProjectBtn.getAttribute('data-delete-project');
             var project = Store.getProject(projectId);
-            if (project && confirm('"' + project.title + '" project delete karein?')) {
+            if (project && confirm('"' + project.title + '" About project delete karein?')) {
                 Store.deleteProject(projectId).then(function () {
                     toast('Project deleted.');
                     renderProjects();
